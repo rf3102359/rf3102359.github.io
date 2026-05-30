@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JieTing — VFX & Animation Portfolio</title>
+  <meta name="description" content="張捷婷 — 特效設計師 / 動畫師 / Shader，熟悉 iGaming">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Preconnect for faster font load -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ── prevent browser faux bold/italic that causes distortion ── */
+    * { font-synthesis: none; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    :root {
+      --bg:      #07060f;
+      --bg2:     #0f0d1c;
+      --pink:    #f472b6;
+      --pink2:   #fda4cf;
+      --purple:  #a78bfa;
+      --text:    #ede9f8;
+      --dim:     #6b607f;
+      --dim2:    #9d93b8;
+      --border:  rgba(167,139,250,0.14);
+      --nav-h:   68px;
+      /* safe font stacks — Syne loads → use it; else fallback to clean system sans */
+      --fn-disp: 'Syne', 'Helvetica Neue', Arial, sans-serif;
+      --fn-body: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+      --fn-zh:   'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--fn-body);
+      overflow-x: hidden;
+      cursor: none;
+    }
+    a { color:inherit; text-decoration:none; }
+    ul { list-style:none; }
+    ::-webkit-scrollbar { width:4px; }
+    ::-webkit-scrollbar-track { background:var(--bg); }
+    ::-webkit-scrollbar-thumb { background:var(--purple); border-radius:2px; }
+
+    /* ── CURSOR ── */
+    #cur  { width:8px; height:8px; background:var(--pink); border-radius:50%;
+            position:fixed; pointer-events:none; z-index:9999;
+            transform:translate(-50%,-50%); transition:width .2s,height .2s,background .2s; }
+    #cur-r{ width:32px; height:32px; border:1px solid rgba(244,114,182,.45); border-radius:50%;
+            position:fixed; pointer-events:none; z-index:9998;
+            transform:translate(-50%,-50%); transition:all .15s ease; }
+    body:has(a:hover) #cur   { width:16px; height:16px; background:var(--purple); }
+    body:has(a:hover) #cur-r { width:46px; height:46px; border-color:rgba(167,139,250,.5); }
+
+    /* ══════════════════════════════════════
+       AURORA BACKGROUND
+       ══════════════════════════════════════ */
+    /* Canvas stars — fixed full page */
+    #starfield {
+      position:fixed; inset:0; z-index:0;
+      pointer-events:none;
+      width:100vw; height:100vh;
+    }
+    /* Aurora blobs — blurred, animated, fixed */
+    .aurora {
+      position:fixed; inset:0; z-index:1;
+      pointer-events:none;
+      overflow:hidden;
+      /* blur applied per-blob via inner divs for performance */
+    }
+    .blob {
+      position:absolute;
+      border-radius:50%;
+      filter:blur(90px);
+      will-change:transform;
+      opacity:.55;
+    }
+    /* blob 1 — large purple, top-right */
+    .blob-1 {
+      width:70vw; height:70vw;
+      background:radial-gradient(circle at 40% 40%, rgba(120,60,220,.9) 0%, rgba(80,20,160,.5) 40%, transparent 70%);
+      top:-20%; right:-15%;
+      animation:blobDrift1 14s ease-in-out infinite;
+    }
+    /* blob 2 — pink, bottom-left */
+    .blob-2 {
+      width:55vw; height:55vw;
+      background:radial-gradient(circle at 60% 50%, rgba(220,60,140,.85) 0%, rgba(180,30,100,.4) 40%, transparent 70%);
+      bottom:-25%; left:-18%;
+      animation:blobDrift2 18s ease-in-out infinite;
+    }
+    /* blob 3 — small blue accent, middle */
+    .blob-3 {
+      width:35vw; height:35vw;
+      background:radial-gradient(circle at 50% 50%, rgba(60,100,240,.7) 0%, rgba(40,70,180,.3) 45%, transparent 70%);
+      top:30%; left:40%;
+      animation:blobDrift3 11s ease-in-out infinite;
+      opacity:.3;
+    }
+    /* blob 4 — small pink top-left */
+    .blob-4 {
+      width:28vw; height:28vw;
+      background:radial-gradient(circle at 50% 50%, rgba(240,100,180,.7) 0%, transparent 70%);
+      top:5%; left:5%;
+      animation:blobDrift4 16s ease-in-out infinite;
+      opacity:.25;
+    }
+    @keyframes blobDrift1 {
+      0%,100%{ transform:translate(0,0)   scale(1);   }
+      33%    { transform:translate(-5%,4%) scale(1.05); }
+      66%    { transform:translate(3%,-3%) scale(0.95); }
+    }
+    @keyframes blobDrift2 {
+      0%,100%{ transform:translate(0,0)    scale(1);   }
+      40%    { transform:translate(6%,-5%) scale(1.08); }
+      70%    { transform:translate(-3%,3%) scale(0.96); }
+    }
+    @keyframes blobDrift3 {
+      0%,100%{ transform:translate(0,0)    scale(1);   }
+      50%    { transform:translate(-8%,6%) scale(1.12); }
+    }
+    @keyframes blobDrift4 {
+      0%,100%{ transform:translate(0,0)   scale(1); }
+      45%    { transform:translate(5%,8%) scale(1.1); }
+    }
+    /* Dark vignette overlay to keep edges dark and text readable */
+    .aurora__vignette {
+      position:fixed; inset:0; z-index:2; pointer-events:none;
+      background:radial-gradient(ellipse 80% 80% at 50% 50%, transparent 20%, rgba(7,6,15,.75) 100%);
+    }
+    /* Fine dot grid on top of aurora */
+    .aurora__grid {
+      position:fixed; inset:0; z-index:3; pointer-events:none;
+      background-image:radial-gradient(rgba(167,139,250,.15) 1px, transparent 1px);
+      background-size:40px 40px;
+      opacity:.5;
+      mask-image:radial-gradient(ellipse 90% 90% at 50% 50%, black 20%, transparent 100%);
+    }
+
+    /* ── NAV ── */
+    .nav {
+      position:fixed; inset:0 0 auto; z-index:100; height:var(--nav-h);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 6vw;
+      background:rgba(7,6,15,.6);
+      backdrop-filter:blur(20px);
+      border-bottom:1px solid var(--border);
+    }
+    .nav__logo {
+      font-family:var(--fn-disp); font-size:1.25rem; font-weight:800;
+      letter-spacing:0em; /* no letter-spacing on nav logo to avoid faux rendering issues */
+      background:linear-gradient(100deg,var(--text) 30%,var(--pink2));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .nav__links { display:flex; gap:36px; font-size:.8rem; font-weight:500; letter-spacing:.05em; }
+    .nav__links a { color:var(--dim2); position:relative; transition:color .2s; }
+    .nav__links a::after { content:''; position:absolute; bottom:-2px; left:0;
+      width:0; height:1px; background:var(--pink); transition:width .3s; }
+    .nav__links a:hover,.nav__links a.active { color:var(--text); }
+    .nav__links a:hover::after,.nav__links a.active::after { width:100%; }
+
+    /* ── HERO ── */
+    .hero {
+      position:relative; z-index:4;
+      min-height:100vh;
+      padding:var(--nav-h) 6vw 0;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      align-items:center;
+      gap:0;
+    }
+
+    /* LEFT — giant stacked name */
+    .hero__left {
+      padding:100px 0;
+      display:flex; flex-direction:column; justify-content:center;
+    }
+    .hero__name {
+      font-family:var(--fn-disp);
+      font-weight:800;
+      /* Explicit px avoids vw distortion on non-standard DPI screens */
+      font-size:clamp(3.5rem, 5.5vw, 7.5rem);
+      line-height:.92;
+      letter-spacing:-.02em; /* slightly reduced to avoid rendering artifacts */
+    }
+    .hero__name .n1 {
+      display:block;
+      background:linear-gradient(110deg, #fff 0%, var(--pink2) 55%, var(--purple) 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .hero__name .n2 {
+      display:block;
+      /* outline text — cross-browser safe version */
+      color:transparent;
+      -webkit-text-stroke:1.5px rgba(255,255,255,.2);
+      position:relative;
+    }
+    .hero__name .n2::after {
+      content:''; position:absolute; left:0; bottom:-6px;
+      width:64px; height:3px;
+      background:linear-gradient(90deg,var(--pink),var(--purple));
+      border-radius:2px;
+    }
+    .hero__zh {
+      font-family:var(--fn-zh); font-size:.8rem; font-weight:300;
+      letter-spacing:.4em; color:var(--dim2);
+      margin-top:20px;
+      text-indent:.4em;
+    }
+
+    /* RIGHT — info column */
+    .hero__right {
+      padding:100px 0 100px 5vw;
+      border-left:1px solid var(--border);
+      display:flex; flex-direction:column; justify-content:center;
+      gap:26px;
+    }
+    .hero__eyebrow {
+      font-size:.62rem; font-weight:600; letter-spacing:.22em;
+      color:var(--pink); text-transform:uppercase;
+      display:flex; align-items:center; gap:10px;
+    }
+    .hero__eyebrow span { display:block; width:24px; height:1px; background:var(--pink); }
+    .hero__role {
+      font-family:var(--fn-disp); font-size:clamp(.95rem, 1.4vw, 1.3rem); font-weight:700;
+      line-height:1.45; color:var(--text);
+      letter-spacing:-.01em;
+    }
+    .hero__role em { font-style:normal; color:var(--purple); }
+    .hero__desc {
+      font-family:var(--fn-zh); font-size:.85rem; line-height:1.85;
+      color:var(--dim2); max-width:360px;
+    }
+    .hero__tags { display:flex; flex-wrap:wrap; gap:7px; }
+    .tag {
+      font-size:.66rem; font-weight:500; letter-spacing:.06em;
+      padding:5px 13px; border-radius:999px;
+      border:1px solid var(--border); color:var(--dim2);
+      background:rgba(255,255,255,.025);
+      transition:all .22s;
+    }
+    .tag:hover,.tag--on  { border-color:var(--pink); color:var(--pink); background:rgba(244,114,182,.08); }
+    .tag--filled {
+      background:rgba(244,114,182,.12);
+      border-color:rgba(244,114,182,.4);
+      color:var(--pink);
+    }
+    .hero__cta {
+      display:inline-flex; align-items:center; gap:10px; align-self:flex-start;
+      padding:13px 28px; border-radius:8px;
+      background:linear-gradient(135deg,var(--pink),var(--purple));
+      font-size:.82rem; font-weight:600; letter-spacing:.03em; color:#fff;
+      box-shadow:0 4px 28px rgba(244,114,182,.35);
+      transition:transform .25s,box-shadow .25s;
+    }
+    .hero__cta:hover { transform:translateY(-2px); box-shadow:0 8px 36px rgba(244,114,182,.5); }
+
+    /* scroll indicator */
+    .hero__scroll {
+      position:absolute; bottom:32px; left:50%; transform:translateX(-50%);
+      display:flex; flex-direction:column; align-items:center; gap:8px; z-index:4;
+    }
+    .hero__scroll-line {
+      width:1px; height:44px;
+      background:linear-gradient(to bottom,var(--pink),transparent);
+      animation:scLine 2.2s ease-in-out infinite;
+    }
+    @keyframes scLine{0%,100%{opacity:.4;transform:scaleY(.55)}50%{opacity:1;transform:scaleY(1)}}
+    .hero__scroll span { font-size:.58rem; letter-spacing:.22em; color:var(--dim); text-transform:uppercase; }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      position:relative; z-index:4;
+      overflow:hidden;
+      border-top:1px solid var(--border);
+      border-bottom:1px solid var(--border);
+      padding:13px 0;
+      background:rgba(7,6,15,.4);
+      backdrop-filter:blur(8px);
+    }
+    .marquee-track { display:flex; animation:mScroll 24s linear infinite; white-space:nowrap; }
+    .marquee-track:hover { animation-play-state:paused; }
+    @keyframes mScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    .mi {
+      display:inline-flex; align-items:center; gap:14px; padding:0 26px;
+      font-size:.66rem; font-weight:600; letter-spacing:.16em; color:var(--dim); text-transform:uppercase;
+    }
+    .mi .dot { width:3px; height:3px; border-radius:50%; background:var(--pink); flex-shrink:0; }
+
+    /* ── SECTION ── */
+    .section { position:relative; z-index:4; padding:100px 6vw; }
+    .slabel {
+      font-size:.62rem; font-weight:700; letter-spacing:.26em; text-transform:uppercase;
+      color:var(--pink); margin-bottom:12px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .slabel::after { content:''; flex:1; height:1px; background:var(--border); max-width:60px; }
+    .stitle {
+      font-family:var(--fn-disp); font-weight:800;
+      font-size:clamp(1.8rem,3.4vw,3rem);
+      line-height:1.1; letter-spacing:-.02em;
+      margin-bottom:56px;
+    }
+    .stitle em { font-style:italic; color:var(--purple); font-weight:700; }
+
+    /* ── WORK GRID ── */
+    .work-grid {
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      grid-template-rows:280px 280px;
+      gap:14px;
+    }
+    .wcard {
+      position:relative; overflow:hidden; border-radius:14px; display:block;
+      border:1px solid var(--border);
+      background:rgba(15,13,28,.6);
+      backdrop-filter:blur(12px);
+      transition:border-color .35s, box-shadow .35s, transform .35s;
+    }
+    .wcard:hover {
+      border-color:rgba(244,114,182,.35);
+      box-shadow:0 0 40px rgba(167,139,250,.15);
+      transform:translateY(-3px);
+    }
+    .wcard--big { grid-row:span 2; }
+    .wcard::before {
+      content:''; position:absolute; inset:0; transition:transform .55s ease;
+    }
+    .wcard:hover::before { transform:scale(1.05); }
+    .wcard-borden::before { background:linear-gradient(145deg,rgba(24,9,46,.9) 0%,rgba(46,13,74,.8) 45%,rgba(10,24,48,.9) 100%); }
+    .wcard-jumbo::before  { background:linear-gradient(145deg,rgba(7,24,40,.9) 0%,rgba(14,40,68,.8) 45%,rgba(24,10,46,.9) 100%); }
+    .wcard-school::before { background:linear-gradient(145deg,rgba(22,18,10,.9) 0%,rgba(38,26,8,.8) 50%,rgba(10,22,22,.9) 100%); }
+    .wnum {
+      position:absolute; top:20px; right:22px;
+      font-family:var(--fn-disp); font-size:5rem; font-weight:800; line-height:1;
+      color:rgba(255,255,255,.04); pointer-events:none;
+      letter-spacing:-.03em;
+      transition:color .35s, transform .35s;
+    }
+    .wcard:hover .wnum { color:rgba(244,114,182,.09); transform:rotate(-8deg) scale(1.05); }
+    .wcontent {
+      position:absolute; inset:0;
+      padding:28px 28px 32px;
+      display:flex; flex-direction:column; justify-content:flex-end;
+      background:linear-gradient(to top,rgba(7,6,15,.92) 0%,rgba(7,6,15,.2) 55%,transparent 100%);
+    }
+    .wtag {
+      font-size:.58rem; font-weight:700; letter-spacing:.22em;
+      text-transform:uppercase; color:var(--pink); margin-bottom:7px;
+    }
+    .wtitle {
+      font-family:var(--fn-disp); font-weight:800; letter-spacing:-.02em;
+      font-size:clamp(1.4rem,2vw,2rem); line-height:1.1;
+      margin-bottom:8px;
+    }
+    .wdesc {
+      font-size:.76rem; color:var(--dim2); line-height:1.6;
+      font-family:var(--fn-zh);
+      max-height:0; overflow:hidden; opacity:0;
+      transition:max-height .4s,opacity .35s;
+    }
+    .wcard:hover .wdesc { max-height:72px; opacity:1; }
+    .warrow {
+      position:absolute; top:24px; right:24px;
+      width:36px; height:36px; border-radius:50%;
+      background:rgba(255,255,255,.04); border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center; font-size:.9rem;
+      opacity:0; transform:translate(5px,-5px); transition:all .28s;
+    }
+    .wcard:hover .warrow { opacity:1; transform:translate(0,0); }
+
+    /* ── ABOUT STRIP ── */
+    .astrip {
+      position:relative; z-index:4;
+      padding:80px 6vw;
+      border-top:1px solid var(--border);
+      display:grid; grid-template-columns:1fr 1fr; gap:72px; align-items:center;
+    }
+    .astrip__q {
+      font-family:var(--fn-disp); font-weight:800;
+      font-size:clamp(1.5rem,2.2vw,2.2rem); line-height:1.3; letter-spacing:-.02em;
+    }
+    .astrip__q em { font-style:italic; font-weight:700; color:var(--pink); }
+    .astrip__body { font-family:var(--fn-zh); font-size:.88rem; line-height:1.9; color:var(--dim2); }
+    .astrip__body p { margin-bottom:14px; }
+    .btn {
+      display:inline-flex; align-items:center; gap:8px; margin-top:20px;
+      padding:11px 24px; border-radius:8px;
+      border:1px solid rgba(244,114,182,.35);
+      font-size:.78rem; font-weight:600; letter-spacing:.03em; color:var(--pink);
+      transition:all .22s;
+    }
+    .btn:hover { background:rgba(244,114,182,.08); border-color:var(--pink); }
+
+    /* ── FOOTER ── */
+    footer {
+      position:relative; z-index:4;
+      padding:44px 6vw;
+      border-top:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+      background:rgba(7,6,15,.4); backdrop-filter:blur(8px);
+    }
+    .flogo { font-family:var(--fn-disp); font-weight:800; font-size:1.1rem; letter-spacing:0em;
+      background:linear-gradient(90deg,var(--pink),var(--purple));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .fcopy { font-size:.72rem; color:var(--dim); font-family:var(--fn-zh); }
+    .flinks { display:flex; gap:18px; }
+    .flinks a { font-size:.75rem; color:var(--dim); transition:color .2s; }
+    .flinks a:hover { color:var(--pink); }
+
+    /* ── FADE IN ── */
+    .fi { opacity:0; transform:translateY(22px); transition:opacity .7s ease,transform .7s ease; }
+    .fi.in { opacity:1; transform:translateY(0); }
+    .fi.d1{transition-delay:.1s} .fi.d2{transition-delay:.22s}
+    .fi.d3{transition-delay:.34s} .fi.d4{transition-delay:.48s}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:860px){
+      .nav__links{display:none;}
+      .hero{grid-template-columns:1fr; min-height:auto; padding-bottom:60px;}
+      .hero__right{border-left:none;border-top:1px solid var(--border);padding:40px 0 0;}
+      .work-grid{grid-template-columns:1fr;grid-template-rows:auto;}
+      .wcard--big{grid-row:span 1;}
+      .wcard{min-height:220px;}
+      .astrip{grid-template-columns:1fr;gap:32px;padding:60px 6vw;}
+      .section{padding:60px 6vw;}
+    }
+  </style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- ══ FULL-PAGE BACKGROUND ══ -->
+<canvas id="starfield"></canvas>
+<div class="aurora">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="blob blob-4"></div>
+</div>
+<div class="aurora__vignette"></div>
+<div class="aurora__grid"></div>
+
+<!-- ══ NAV ══ -->
+<nav class="nav">
+  <a href="index.html" class="nav__logo">JieTing</a>
+  <ul class="nav__links">
+    <li><a href="index.html" class="active">首頁</a></li>
+    <li><a href="borden.html">BORDEN</a></li>
+    <li><a href="jumbo.html">JUMBO</a></li>
+    <li><a href="school.html">在學期間</a></li>
+    <li><a href="about.html">關於我</a></li>
+  </ul>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero__left">
+    <h1 class="hero__name fi">
+      <span class="n1">JieTing</span>
+      <span class="n2">Zhang</span>
+    </h1>
+    <p class="hero__zh fi d1">張　捷　婷</p>
+  </div>
+
+  <div class="hero__right">
+    <p class="hero__eyebrow fi"><span></span>VFX · Animation · Shader · iGaming</p>
+    <p class="hero__role fi d1">
+      特效設計師 / 動畫師<br>
+      <em>Shader &amp; iGaming Specialist</em>
+    </p>
+    <p class="hero__desc fi d2">
+      喜歡接受新挑戰的全端視覺創作者，熟悉從 Spine 動畫到 Cocos Shader 的完整製作流程，深耕 iGaming 市場視覺設計。
+    </p>
+    <div class="hero__tags fi d3">
+      <span class="tag tag--filled">Spine 2D</span>
+      <span class="tag tag--filled">After Effects</span>
+      <span class="tag">Cocos Creator</span>
+      <span class="tag">GLSL Shader</span>
+      <span class="tag">iGaming</span>
+      <span class="tag">AI 生成</span>
+    </div>
+    <a href="#works" class="hero__cta fi d4">查看作品集 &nbsp;→</a>
+  </div>
+
+  <div class="hero__scroll">
+    <div class="hero__scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ══ MARQUEE ══ -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="mi"><span class="dot"></span>After Effects</span>
+    <span class="mi"><span class="dot"></span>Spine 2D</span>
+    <span class="mi"><span class="dot"></span>Cocos Creator</span>
+    <span class="mi"><span class="dot"></span>GLSL Shader</span>
+    <span class="mi"><span class="dot"></span>Midjourney</span>
+    <span class="mi"><span class="dot"></span>Stable Diffusion</span>
+    <span class="mi"><span class="dot"></span>iGaming</span>
+    <span class="mi"><span class="dot"></span>Motion Design</span>
+    <span class="mi"><span class="dot"></span>Photoshop</span>
+    <span class="mi"><span class="dot"></span>Illustrator</span>
+    <span class="mi"><span class="dot"></span>Blender</span>
+    <span class="mi"><span class="dot"></span>Kling AI</span>
+    <span class="mi"><span class="dot"></span>After Effects</span>
+    <span class="mi"><span class="dot"></span>Spine 2D</span>
+    <span class="mi"><span class="dot"></span>Cocos Creator</span>
+    <span class="mi"><span class="dot"></span>GLSL Shader</span>
+    <span class="mi"><span class="dot"></span>Midjourney</span>
+    <span class="mi"><span class="dot"></span>Stable Diffusion</span>
+    <span class="mi"><span class="dot"></span>iGaming</span>
+    <span class="mi"><span class="dot"></span>Motion Design</span>
+    <span class="mi"><span class="dot"></span>Photoshop</span>
+    <span class="mi"><span class="dot"></span>Illustrator</span>
+    <span class="mi"><span class="dot"></span>Blender</span>
+    <span class="mi"><span class="dot"></span>Kling AI</span>
+  </div>
+</div>
+
+<!-- ══ WORKS ══ -->
+<section class="section" id="works">
+  <p class="slabel fi">Selected Works</p>
+  <h2 class="stitle fi d1">精選<em>作品</em></h2>
+
+  <div class="work-grid">
+    <a href="borden.html" class="wcard wcard--big wcard-borden fi">
+      <div class="wnum">01</div>
+      <div class="wcontent">
+        <span class="wtag">iGaming · Slot VFX · Shader</span>
+        <h3 class="wtitle">BORDEN</h3>
+        <p class="wdesc">Slot 機台特效製作、Spine 動畫整合 Cocos，效能優化與視覺回饋設計。</p>
+      </div>
+      <div class="warrow">↗</div>
+    </a>
+    <a href="jumbo.html" class="wcard wcard-jumbo fi d1">
+      <div class="wnum">02</div>
+      <div class="wcontent">
+        <span class="wtag">Animation · Motion Design</span>
+        <h3 class="wtitle">JUMBO</h3>
+        <p class="wdesc">動態視覺設計、角色動畫與品牌形象影片製作。</p>
+      </div>
+      <div class="warrow">↗</div>
+    </a>
+    <a href="school.html" class="wcard wcard-school fi d2">
+      <div class="wnum">03</div>
+      <div class="wcontent">
+        <span class="wtag">Academic · MV · AI 生成</span>
+        <h3 class="wtitle">在學期間</h3>
+        <p class="wdesc">畢製、MV 動畫、活動海報與 AI 創作實驗。</p>
+      </div>
+      <div class="warrow">↗</div>
+    </a>
+  </div>
+</section>
+
+<!-- ══ ABOUT STRIP ══ -->
+<div class="astrip">
+  <div class="fi">
+    <p class="slabel">About</p>
+    <p class="astrip__q">
+      設計 × 技術的<em>全端創作者</em>，<br>從美術資源到 Client 端整合，全程掌控。
+    </p>
+  </div>
+  <div class="fi d1">
+    <div class="astrip__body">
+      <p>熟悉從特效製作到 Shader 優化的完整流程，深耕 iGaming 視覺領域，擅長跨域合作。</p>
+      <p>運用 Spine、After Effects、Cocos 等工具，將創意轉化為流暢的遊戲視覺體驗。</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+      <span class="tag tag--filled">Spine 2D</span>
+      <span class="tag">After Effects</span>
+      <span class="tag">Cocos Creator</span>
+      <span class="tag">GLSL Shader</span>
+    </div>
+    <a href="about.html" class="btn">關於我 &nbsp;→</a>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <span class="flogo">JieTing</span>
+  <span class="fcopy">© 2024 張捷婷 · All rights reserved</span>
+  <div class="flinks">
+    <a href="mailto:rf31023@gmail.com">Email</a>
+    <a href="about.html">Resume</a>
+  </div>
+</footer>
+
+<script>
+  // ── Starfield ──
+  (function(){
+    const cv = document.getElementById('starfield');
+    if(!cv) return;
+    const cx = cv.getContext('2d');
+    let W, H, stars=[], glow=[];
+    function sz(){ W=cv.width=window.innerWidth; H=cv.height=window.innerHeight; }
+    window.addEventListener('resize', sz); sz();
+    const P=['rgba(255,255,255,','rgba(210,220,255,','rgba(255,205,235,','rgba(185,165,255,'];
+    function ms(){ return {x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.15,a:Math.random()*.65+.15,sp:Math.random()*.007+.003,ph:Math.random()*Math.PI*2,c:P[Math.floor(Math.random()*P.length)]}; }
+    for(let i=0;i<280;i++) stars.push(ms());
+    for(let i=0;i<24;i++) glow.push({...ms(),r:Math.random()*2.5+1,a:Math.random()*.5+.18});
+    let t=0;
+    (function draw(){
+      cx.clearRect(0,0,W,H); t+=.016;
+      for(const s of stars){ const a=s.a*(0.45+0.55*Math.sin(t*s.sp*100+s.ph)); cx.beginPath(); cx.arc(s.x,s.y,s.r,0,Math.PI*2); cx.fillStyle=s.c+a+')'; cx.fill(); }
+      for(const s of glow){
+        const a=s.a*(0.45+0.55*Math.sin(t*s.sp*100+s.ph));
+        const g=cx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*5);
+        g.addColorStop(0,s.c+(a*.85)+')'); g.addColorStop(.5,s.c+(a*.25)+')'); g.addColorStop(1,s.c+'0)');
+        cx.beginPath(); cx.arc(s.x,s.y,s.r*5,0,Math.PI*2); cx.fillStyle=g; cx.fill();
+        cx.beginPath(); cx.arc(s.x,s.y,s.r,0,Math.PI*2); cx.fillStyle=s.c+a+')'; cx.fill();
+      }
+      requestAnimationFrame(draw);
+    })();
+    // subtle mouse parallax on stars
+    document.addEventListener('mousemove',e=>{
+      const dx=(e.clientX/W-.5), dy=(e.clientY/H-.5);
+      for(let i=0;i<stars.length;i++){
+        const d=(i%3+1)*0.4;
+        stars[i].x+=dx*d*.06; stars[i].y+=dy*d*.05;
+        if(stars[i].x<0)stars[i].x+=W; if(stars[i].x>W)stars[i].x-=W;
+        if(stars[i].y<0)stars[i].y+=H; if(stars[i].y>H)stars[i].y-=H;
+      }
+    });
+  })();
+
+  // ── Cursor ──
+  const c=document.getElementById('cur'),r=document.getElementById('cur-r');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  (function tick(){ c.style.left=mx+'px';c.style.top=my+'px'; rx+=(mx-rx)*.13;ry+=(my-ry)*.13; r.style.left=rx+'px';r.style.top=ry+'px'; requestAnimationFrame(tick); })();
+
+  // ── Fade in ──
+  const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.08});
+  document.querySelectorAll('.fi').forEach(el=>obs.observe(el));
+  document.querySelectorAll('.hero .fi').forEach(el=>el.classList.add('in'));
+</script>
+</body>
+</html>

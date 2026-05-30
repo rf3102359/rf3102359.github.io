@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>關於我 — JieTing Portfolio</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="starfield-bg"></canvas>
+<div class="aurora-sub"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+<div class="aurora-vignette"></div>
+<div class="aurora-grid"></div>
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<nav class="nav">
+  <a href="index.html" class="nav__logo">JieTing</a>
+  <ul class="nav__links">
+    <li><a href="index.html">首頁</a></li>
+    <li><a href="borden.html">BORDEN</a></li>
+    <li><a href="jumbo.html">JUMBO</a></li>
+    <li><a href="school.html">在學期間</a></li>
+    <li><a href="about.html" class="active">關於我</a></li>
+  </ul>
+</nav>
+
+<main class="page">
+  <section class="section">
+    <div class="about-layout">
+
+      <!-- Left: photo + name -->
+      <div class="about-photo fi">
+        <div class="about-photo__img">
+          <span style="font-size:2rem;opacity:.25">🖼️</span>
+          <span style="font-size:.72rem;color:var(--dim);">個人照片 — 待上傳</span>
+        </div>
+        <p class="about-photo__name">張捷婷</p>
+        <p class="about-photo__en">Zhang Jieting · JieTing</p>
+      </div>
+
+      <!-- Right: content -->
+      <div class="about-body">
+
+        <h2 class="fi">About</h2>
+        <p class="about-bio fi d1">
+          喜歡接受新挑戰，在多行業歷練的工作環境中，擅長待人接物、樂於與人相處。
+          擅長跳脫框架的非線性思考，熱愛跨領域新知、不斷地豐富自己。
+          用積極和熱情的態度面對生活，任何事物在我眼中都充滿了無限的魅力。
+        </p>
+
+        <h2 class="fi">Skills</h2>
+        <div class="skills-wrap fi d1">
+          <span class="tag tag--filled">Spine 2D</span>
+          <span class="tag tag--filled">After Effects</span>
+          <span class="tag tag--filled">Cocos Creator</span>
+          <span class="tag tag--filled">GLSL Shader</span>
+          <span class="tag">Photoshop</span>
+          <span class="tag">Illustrator</span>
+          <span class="tag">Blender</span>
+          <span class="tag">Midjourney</span>
+          <span class="tag">Stable Diffusion</span>
+          <span class="tag">Kling</span>
+          <span class="tag">iGaming Flow</span>
+          <span class="tag">Motion Design</span>
+        </div>
+
+        <h2 class="fi">Experience</h2>
+        <div class="timeline fi d1">
+
+          <div class="titem">
+            <p class="titem__period">待補充</p>
+            <p class="titem__role">特效 / 動畫設計師</p>
+            <p class="titem__co">JUMBO</p>
+            <ul class="titem__desc">
+              <li>詳細內容待補充</li>
+            </ul>
+          </div>
+
+          <div class="titem">
+            <p class="titem__period">2023 – 2024</p>
+            <p class="titem__role">特效專員</p>
+            <p class="titem__co">BORDEN</p>
+            <ul class="titem__desc">
+              <li>運用 After Effects、Spine 等軟體製作特效</li>
+              <li>整合美術資源到 Cocos，並演示 Client 端執行內容</li>
+              <li>解決美術技術問題，問題除錯、效能優化及功能測試</li>
+            </ul>
+          </div>
+
+          <div class="titem">
+            <p class="titem__period">2021 – 2023</p>
+            <p class="titem__role">研究教學助理</p>
+            <p class="titem__co">國立雲林科技大學</p>
+            <ul class="titem__desc">
+              <li>撰寫 USR 大學社會責任計畫</li>
+              <li>執行國科會、教育部研究計畫</li>
+              <li>文書彙整、接洽窗口、財務核銷等工作</li>
+            </ul>
+          </div>
+
+        </div>
+
+        <h2 class="fi">Education</h2>
+        <div class="edu-list fi d1">
+          <div class="edu-item">
+            <p class="edu-item__school">國立雲林科技大學</p>
+            <p class="edu-item__dept">設計學研究所　碩士</p>
+          </div>
+          <div class="edu-item">
+            <p class="edu-item__school">樹德科技大學</p>
+            <p class="edu-item__dept">動畫與遊戲設計系</p>
+          </div>
+          <div class="edu-item">
+            <p class="edu-item__school">國立鳳山商工</p>
+            <p class="edu-item__dept">室內設計科</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="flogo">JieTing</span>
+  <span class="fcopy">© 2024 張捷婷 · All rights reserved</span>
+  <div class="flinks">
+    <a href="mailto:rf31023@gmail.com">rf31023@gmail.com</a>
+  </div>
+</footer>
+
+<script>
+  const c=document.getElementById('cur'),r=document.getElementById('cur-r');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  (function tick(){c.style.left=mx+'px';c.style.top=my+'px';rx+=(mx-rx)*.13;ry+=(my-ry)*.13;r.style.left=rx+'px';r.style.top=ry+'px';requestAnimationFrame(tick);})();
+  const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.08});
+  document.querySelectorAll('.fi').forEach(el=>obs.observe(el));
+</script>
+<script src="stars.js"></script>
+</body>
+</html>

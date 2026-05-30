@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>在學期間 — JieTing Portfolio</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="starfield-bg"></canvas>
+<div class="aurora-sub"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+<div class="aurora-vignette"></div>
+<div class="aurora-grid"></div>
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<nav class="nav">
+  <a href="index.html" class="nav__logo">JieTing</a>
+  <ul class="nav__links">
+    <li><a href="index.html">首頁</a></li>
+    <li><a href="borden.html">BORDEN</a></li>
+    <li><a href="jumbo.html">JUMBO</a></li>
+    <li><a href="school.html" class="active">在學期間</a></li>
+    <li><a href="about.html">關於我</a></li>
+  </ul>
+</nav>
+
+<main class="page">
+
+  <div class="wpage-hero fi">
+    <p class="wpage-hero__co">Academic Works</p>
+    <h1 class="wpage-hero__title">在學期間</h1>
+    <div class="wpage-hero__tags">
+      <span class="tag tag--filled">大學畢製</span>
+      <span class="tag tag--filled">MV 動畫</span>
+      <span class="tag">活動海報</span>
+      <span class="tag">AI 生成</span>
+      <span class="tag">Stable Diffusion</span>
+      <span class="tag">Midjourney</span>
+    </div>
+  </div>
+
+  <!-- 畢製 -->
+  <div class="gsection fi">
+    <p class="slabel">畢業製作</p>
+    <h2 class="stitle">大學<em>畢製</em></h2>
+    <p class="ssub">樹德科技大學動畫與遊戲設計系畢業製作。</p>
+  </div>
+  <div class="gallery" style="padding-bottom:20px;">
+    <div class="gitem gitem--empty fi"><div class="icon">🎓</div><span>畢製主視覺 — 待上傳</span></div>
+    <div class="gitem gitem--empty fi d1"><div class="icon">🎬</div><span>動畫影片 — 待上傳</span></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- MV -->
+  <div class="gsection fi">
+    <p class="slabel">MV 動畫</p>
+    <h2 class="stitle">影音<em>作品</em></h2>
+    <p class="ssub">包含幽谷瓦歷思【殺豬日】官方 MV、企業形象影片等。</p>
+  </div>
+  <div class="gallery" style="padding-bottom:20px;">
+    <div class="gitem gitem--empty fi"><div class="icon">🎵</div><span>殺豬日 MV — 待嵌入</span></div>
+    <div class="gitem gitem--empty fi d1"><div class="icon">🏢</div><span>企業形象影片 — 待上傳</span></div>
+    <div class="gitem gitem--empty fi d2"><div class="icon">📱</div><span>廣告動畫 — 待上傳</span></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 海報 -->
+  <div class="gsection fi">
+    <p class="slabel">平面設計</p>
+    <h2 class="stitle">活動<em>海報</em></h2>
+  </div>
+  <div class="gallery" style="padding-bottom:20px;">
+    <div class="gitem gitem--empty fi"><div class="icon">🖼️</div><span>海報設計 — 待上傳</span></div>
+    <div class="gitem gitem--empty fi d1"><div class="icon">🖼️</div><span>海報設計 — 待上傳</span></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- AI -->
+  <div class="gsection fi">
+    <p class="slabel">AI 創作</p>
+    <h2 class="stitle">AI <em>生成</em></h2>
+    <p class="ssub">運用 Stable Diffusion、Midjourney、Kling 等工具的創作實驗。</p>
+  </div>
+  <div class="gallery">
+    <div class="gitem gitem--empty fi"><div class="icon">🤖</div><span>AI 生成作品 — 待上傳</span></div>
+    <div class="gitem gitem--empty fi d1"><div class="icon">🤖</div><span>AI 生成作品 — 待上傳</span></div>
+    <div class="gitem gitem--empty fi d2"><div class="icon">🤖</div><span>AI 生成作品 — 待上傳</span></div>
+  </div>
+
+</main>
+
+<footer>
+  <span class="flogo">JieTing</span>
+  <span class="fcopy">© 2024 張捷婷 · All rights reserved</span>
+  <div class="flinks">
+    <a href="jumbo.html">← JUMBO</a>
+    <a href="about.html">關於我 →</a>
+  </div>
+</footer>
+
+<script>
+  const c=document.getElementById('cur'),r=document.getElementById('cur-r');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  (function tick(){c.style.left=mx+'px';c.style.top=my+'px';rx+=(mx-rx)*.13;ry+=(my-ry)*.13;r.style.left=rx+'px';r.style.top=ry+'px';requestAnimationFrame(tick);})();
+  const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.08});
+  document.querySelectorAll('.fi').forEach(el=>obs.observe(el));
+</script>
+<script src="stars.js"></script>
+</body>
+</html>
