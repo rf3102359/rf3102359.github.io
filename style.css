@@ -131,7 +131,7 @@ body:has(a:hover) #cur-r { width: 46px; height: 46px; border-color: rgba(167,139
   background: rgba(255,255,255,.025);
   transition: all .22s; display: inline-block;
 }
-.tag:hover, .tag--on  { border-color: var(--pink); color: var(--pink); background: rgba(244,114,182,.08); }
+.tag { pointer-events: none; }
 .tag--filled {
   background: rgba(244,114,182,.12);
   border-color: rgba(244,114,182,.4);

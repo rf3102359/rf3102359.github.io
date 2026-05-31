@@ -48,6 +48,109 @@
       transition: transform .4s;
     }
     .proj__item:hover img { transform: scale(1.03); }
+
+    /* ── Video section ── */
+    .videos-section { padding: 0 6vw 60px; }
+    .videos-section__title {
+      font-size: .62rem; font-weight: 700; letter-spacing: .26em;
+      text-transform: uppercase; color: var(--pink);
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px;
+    }
+    .videos-section__title::after {
+      content: ''; flex: 1; height: 1px; background: var(--border); max-width: 60px;
+    }
+    /* 6-column portrait grid — all in one row */
+    .videos-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    .video-strip {
+      position: relative; overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #000;
+      cursor: pointer;
+      transition: border-color .3s, box-shadow .3s, transform .3s;
+    }
+    .video-strip:hover {
+      border-color: rgba(244,114,182,.4);
+      box-shadow: 0 0 32px rgba(167,139,250,.15);
+      transform: translateY(-3px);
+    }
+    .video-strip video {
+      width: 100%; display: block;
+      aspect-ratio: 9/16;
+      object-fit: cover;
+      transition: transform .4s;
+    }
+    .video-strip:hover video { transform: scale(1.03); }
+    /* dark gradient overlay at bottom */
+    .video-strip__overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.75) 0%, rgba(0,0,0,.1) 45%, transparent 100%);
+      pointer-events: none;
+    }
+    /* title at bottom */
+    .video-strip__info {
+      position: absolute; bottom: 16px; left: 16px;
+      pointer-events: none;
+    }
+    .video-strip__num {
+      font-size: .58rem; font-weight: 700; letter-spacing: .2em;
+      color: var(--pink); text-transform: uppercase; margin-bottom: 3px;
+    }
+    .video-strip__name {
+      font-family: var(--fn-disp); font-weight: 700;
+      font-size: 1rem; color: #fff; letter-spacing: -.01em;
+    }
+    /* sound button */
+    .video-strip__controls {
+      position: absolute; top: 12px; right: 12px;
+      opacity: 0; transition: opacity .25s;
+    }
+    .video-strip:hover .video-strip__controls { opacity: 1; }
+    .vid-btn {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(0,0,0,.55); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; cursor: pointer; color: #fff;
+      transition: border-color .2s;
+    }
+    .vid-btn:hover { border-color: var(--pink); }
+    /* ── Video first-frame preview ── */
+    .video-strip__preview {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      z-index: 2;
+      opacity: 1;
+      transition: opacity .25s;
+      pointer-events: none;
+      background: #0a0814;
+    }
+    .video-strip.playing .video-strip__preview { opacity: 0; }
+    .video-strip__vplay {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity .2s;
+    }
+    .video-strip.playing .video-strip__vplay { opacity: 0; }
+    .video-strip__overlay { z-index: 3; }
+    .video-strip__info    { z-index: 4; }
+    .video-strip__controls{ z-index: 4; }
+    @media(max-width:900px){
+      .videos-grid { grid-template-columns: repeat(3,1fr); }
+    }
+    @media(max-width:560px){
+      .videos-grid { grid-template-columns: repeat(2,1fr); }
+    }
     /* canvas 靜態縮圖 */
     .proj__thumb {
       width: 100%; display: block;
@@ -55,37 +158,76 @@
       transition: transform .4s;
     }
     .proj__item:hover .proj__thumb { transform: scale(1.03); }
-    /* play overlay 疊在 canvas 上 */
+    /* play overlay — transform 置中，最可靠 */
     .proj__play {
       position: absolute;
-      inset: 0; bottom: auto;
-      height: calc(100% - 36px); /* 不蓋到 caption */
-      display: flex; align-items: center; justify-content: center;
+      top: 45%; left: 50%;
+      transform: translate(-50%, -50%);
       pointer-events: none;
-      transition: opacity .25s;
+      z-index: 4;
+      opacity: 1;
+      transition: opacity .2s;
     }
-    .proj__item:hover .proj__play { opacity: 0; }
+    .proj__item.playing .proj__play { opacity: 0; }
     .play-icon {
-      width: 42px; height: 42px; border-radius: 50%;
-      border: 1.5px solid rgba(244,114,182,.6);
-      background: rgba(0,0,0,.35);
-      backdrop-filter: blur(4px);
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 2px solid rgba(244,114,182,.9);
+      background: rgba(0,0,0,.5);
       display: flex; align-items: center; justify-content: center;
-      color: var(--pink); font-size: .9rem;
-      transition: transform .2s, border-color .2s;
+      color: var(--pink); font-size: 1rem;
+      box-shadow: 0 0 16px rgba(244,114,182,.5), inset 0 0 12px rgba(244,114,182,.1);
     }
-    .proj__item:hover .play-icon { transform: scale(1.12); border-color: var(--pink); }
     /* 全局提示 */
     .hover-hint {
       text-align: center;
-      font-size: .7rem; letter-spacing: .14em; color: var(--dim);
-      text-transform: uppercase; padding: 28px 0 0;
+      padding: 32px 0 40px;
       font-family: var(--fn-body);
     }
     .hover-hint span {
-      border: 1px solid var(--border);
-      border-radius: 999px; padding: 5px 16px;
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: .7rem; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--pink2);
+      border: 1px solid rgba(244,114,182,.4);
+      border-radius: 999px;
+      padding: 8px 20px;
+      background: rgba(244,114,182,.06);
+      position: relative;
+      animation: hintBreathe 2.8s ease-in-out infinite;
     }
+    /* 呼吸光暈 */
+    .hover-hint span::before {
+      content: '';
+      position: absolute; inset: -6px;
+      border-radius: 999px;
+      border: 1px solid rgba(244,114,182,.25);
+      animation: hintRing 2.8s ease-in-out infinite;
+    }
+    .hover-hint span::after {
+      content: '';
+      position: absolute; inset: -12px;
+      border-radius: 999px;
+      border: 1px solid rgba(244,114,182,.1);
+      animation: hintRing 2.8s ease-in-out infinite .15s;
+    }
+    /* 游標 icon */
+    .hint-cursor {
+      display: inline-block;
+      font-size: .85rem;
+      animation: hintCursorBounce 2.8s ease-in-out infinite;
+    }
+    @keyframes hintBreathe {
+      0%,100% { opacity:.6; box-shadow: 0 0 0 rgba(244,114,182,0); }
+      50%      { opacity:1; box-shadow: 0 0 18px rgba(244,114,182,.25); }
+    }
+    @keyframes hintRing {
+      0%,100% { opacity:.8; transform: scale(1); }
+      50%      { opacity:0; transform: scale(1.15); }
+    }
+    @keyframes hintCursorBounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-3px); }
+    }
+    .hover-hint span { pointer-events: none; }
     .proj__cap {
       padding: 8px 12px;
       font-size: .7rem; color: var(--dim2);
@@ -93,6 +235,42 @@
     }
 
     /* ── Lightbox ── */
+    /* ── Video Lightbox ── */
+    .vlb {
+      display: none; position: fixed; inset: 0; z-index: 201;
+      background: rgba(5,3,14,.94);
+      backdrop-filter: blur(16px);
+      align-items: center; justify-content: center;
+      gap: 20px;
+    }
+    .vlb.open { display: flex; }
+    .vlb__body {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      max-width: 92vw;
+    }
+    .vlb__body video {
+      max-width: 88vw; max-height: 82vh;
+      border-radius: 12px;
+      box-shadow: 0 0 80px rgba(167,139,250,.25), 0 0 0 1px rgba(244,114,182,.15);
+      background: #000;
+    }
+    .vlb__title {
+      font-family: var(--fn-disp); font-weight: 700;
+      font-size: 1rem; letter-spacing: -.01em;
+      color: var(--pink2); text-align: center;
+    }
+    .vlb__close {
+      position: absolute; top: 24px; right: 28px;
+      font-size: 1.8rem; color: var(--dim2); cursor: pointer; line-height: 1;
+      transition: color .2s; z-index: 202;
+    }
+    .vlb__close:hover { color: var(--pink); }
+    .vlb__prev, .vlb__next {
+      font-size: 2.4rem; color: var(--dim2); cursor: pointer;
+      padding: 16px; transition: color .2s; user-select: none; flex-shrink: 0;
+    }
+    .vlb__prev:hover, .vlb__next:hover { color: var(--pink); }
+    /* ── GIF Lightbox ── */
     .lightbox {
       display: none; position: fixed; inset: 0; z-index: 200;
       background: rgba(5,3,14,.92);
@@ -140,18 +318,18 @@
 <nav class="nav">
   <a href="index.html" class="nav__logo">JieTing</a>
   <ul class="nav__links">
-    <li><a href="index.html">首頁</a></li>
+    <li><a href="index.html">Home</a></li>
     <li><a href="borden.html" class="active">BORDEN</a></li>
     <li><a href="jumbo.html">JUMBO</a></li>
-    <li><a href="school.html">在學期間</a></li>
-    <li><a href="about.html">關於我</a></li>
+    <li><a href="school.html">Early Works</a></li>
+    <li><a href="about.html">About</a></li>
   </ul>
 </nav>
 
 <main class="page">
 
   <div class="wpage-hero fi">
-    <p class="wpage-hero__co">Company · iGaming · 2023–2024</p>
+    <p class="wpage-hero__co">Company · 2023–2024</p>
     <h1 class="wpage-hero__title">BORDEN</h1>
     <div class="wpage-hero__tags">
       <span class="tag tag--filled">Slot VFX</span>
@@ -159,11 +337,88 @@
       <span class="tag">Spine 2D</span>
       <span class="tag">Cocos Creator</span>
       <span class="tag">After Effects</span>
-      <span class="tag">GLSL Shader</span>
     </div>
   </div>
 
-  <p class="hover-hint"><span>✦ Hover to play animation</span></p>
+  <p class="hover-hint"><span><span class="hint-cursor">⬡</span> Hover to play animation</span></p>
+
+  <!-- ══ Videos ══ -->
+  <div class="videos-section fi">
+
+    <div class="videos-grid">
+    <div class="video-strip">
+      <video src="assets/videos/borden/001_three-little-pigs.mp4" muted playsinline loop preload="none"></video>
+      <div class="video-strip__overlay"></div>
+      <div class="video-strip__info">
+        <p class="video-strip__num">001</p>
+        <p class="video-strip__name">Three Little Pigs</p>
+      </div>
+      <div class="video-strip__controls">
+        <div class="vid-btn sound-btn">🔇</div>
+      </div>
+    </div>
+
+    <div class="video-strip">
+      <video src="assets/videos/borden/002_hot-777.mp4" muted playsinline loop preload="none"></video>
+      <div class="video-strip__overlay"></div>
+      <div class="video-strip__info">
+        <p class="video-strip__num">002</p>
+        <p class="video-strip__name">Hot 777</p>
+      </div>
+      <div class="video-strip__controls">
+        <div class="vid-btn sound-btn">🔇</div>
+      </div>
+    </div>
+
+    <div class="video-strip">
+      <video src="assets/videos/borden/004_poker-x.mp4" muted playsinline loop preload="none"></video>
+      <div class="video-strip__overlay"></div>
+      <div class="video-strip__info">
+        <p class="video-strip__num">004</p>
+        <p class="video-strip__name">Poker X</p>
+      </div>
+      <div class="video-strip__controls">
+        <div class="vid-btn sound-btn">🔇</div>
+      </div>
+    </div>
+
+    <div class="video-strip">
+      <video src="assets/videos/borden/005_medusa.mp4" muted playsinline loop preload="none"></video>
+      <div class="video-strip__overlay"></div>
+      <div class="video-strip__info">
+        <p class="video-strip__num">005</p>
+        <p class="video-strip__name">Medusa</p>
+      </div>
+      <div class="video-strip__controls">
+        <div class="vid-btn sound-btn">🔇</div>
+      </div>
+    </div>
+
+    <div class="video-strip">
+      <video src="assets/videos/borden/006_gold-rush.mp4" muted playsinline loop preload="none"></video>
+      <div class="video-strip__overlay"></div>
+      <div class="video-strip__info">
+        <p class="video-strip__num">006</p>
+        <p class="video-strip__name">Gold Rush</p>
+      </div>
+      <div class="video-strip__controls">
+        <div class="vid-btn sound-btn">🔇</div>
+      </div>
+    </div>
+
+    <div class="video-strip">
+      <video src="assets/videos/borden/011_cleopatra.mp4" muted playsinline loop preload="none"></video>
+      <div class="video-strip__overlay"></div>
+      <div class="video-strip__info">
+        <p class="video-strip__num">011</p>
+        <p class="video-strip__name">Cleopatra</p>
+      </div>
+      <div class="video-strip__controls">
+        <div class="vid-btn sound-btn">🔇</div>
+      </div>
+    </div>
+    </div><!-- /videos-grid -->
+  </div><!-- /videos-section -->
 
   <!-- 001 Three Little Pigs -->
   <div class="proj fi">
@@ -362,12 +617,23 @@
 
 </main>
 
-<!-- Lightbox -->
+<!-- GIF Lightbox -->
 <div class="lightbox" id="lb" onclick="lbClose(event)">
   <span class="lightbox__close" onclick="lbClose()">✕</span>
   <span class="lightbox__prev" onclick="lbNav(-1,event)">‹</span>
   <img id="lb-img" src="" alt="">
   <span class="lightbox__next" onclick="lbNav(1,event)">›</span>
+</div>
+
+<!-- Video Lightbox -->
+<div class="vlb" id="vlb" onclick="vlbClose(event)">
+  <span class="vlb__close" onclick="vlbClose(event)">✕</span>
+  <span class="vlb__prev"  onclick="vlbNav(-1,event)">‹</span>
+  <div class="vlb__body">
+    <video id="vlb-vid" controls playsinline muted></video>
+    <p id="vlb-title" class="vlb__title"></p>
+  </div>
+  <span class="vlb__next"  onclick="vlbNav(1,event)">›</span>
 </div>
 
 <footer>
@@ -380,6 +646,66 @@
 </footer>
 
 <script>
+  // ── Video strips: first-frame preview + hover to play ──
+  document.querySelectorAll('.video-strip').forEach(strip => {
+    const vid = strip.querySelector('video');
+    const btn = strip.querySelector('.sound-btn');
+
+    // Canvas preview（蓋在 video 上方）
+    const canvas = document.createElement('canvas');
+    canvas.className = 'video-strip__preview';
+    strip.insertBefore(canvas, vid.nextSibling);
+
+    // 粉紅播放圖示
+    const playDiv = document.createElement('div');
+    playDiv.className = 'video-strip__vplay';
+    playDiv.innerHTML = '<div class="play-icon">▶</div>';
+    strip.appendChild(playDiv);
+
+    // 擷取第一幀到 canvas
+    let frameCaptured = false;
+    function captureFrame() {
+      if (frameCaptured) return;
+      if (vid.readyState < 2) return;
+      canvas.width  = vid.videoWidth  || 360;
+      canvas.height = vid.videoHeight || 640;
+      canvas.getContext('2d').drawImage(vid, 0, 0, canvas.width, canvas.height);
+      frameCaptured = true;
+    }
+    vid.addEventListener('seeked',      captureFrame);
+    vid.addEventListener('loadeddata',  () => { vid.currentTime = 0.01; });
+
+    // 進入畫面才觸發 metadata 載入（節省流量）
+    const vidObs = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        vid.preload = 'metadata';
+        vid.load();
+        vidObs.disconnect();
+      }
+    }, { rootMargin: '200px' });
+    vidObs.observe(strip);
+
+    // Hover 互動
+    strip.addEventListener('mouseenter', () => {
+      strip.classList.add('playing');
+      vid.play();
+    });
+    strip.addEventListener('mouseleave', () => {
+      strip.classList.remove('playing');
+      vid.pause();
+      vid.currentTime = 0;
+      // reset 後重新擷取第一幀（確保 canvas 刷新）
+      frameCaptured = false;
+      vid.addEventListener('seeked', captureFrame, { once: true });
+    });
+
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      vid.muted = !vid.muted;
+      btn.textContent = vid.muted ? '🔇' : '🔊';
+    });
+  });
+
   // Cursor
   const c=document.getElementById('cur'),r=document.getElementById('cur-r');
   let mx=0,my=0,rx=0,ry=0;
@@ -394,68 +720,80 @@
   const items = Array.from(document.querySelectorAll('.proj__item'));
   const srcMap = new Map();
 
+  function drawGradient(canvas) {
+    const ctx = canvas.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    g.addColorStop(0, '#16102a'); g.addColorStop(1, '#0d1525');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function loadFirstFrame(canvas, src) {
+    const loader = new Image();
+    loader.onload = () => {
+      const w = loader.naturalWidth  || 480;
+      const h = loader.naturalHeight || 270;
+      canvas.width = w; canvas.height = h;
+      // double-rAF: 確保瀏覽器完成 decode 後再畫
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        try {
+          canvas.getContext('2d').drawImage(loader, 0, 0);
+        } catch(e) { drawGradient(canvas); }
+      }));
+    };
+    loader.onerror = () => { canvas.width=480; canvas.height=270; drawGradient(canvas); };
+    loader.src = src;
+  }
+
+  // IntersectionObserver：進入畫面才載入縮圖
+  const thumbObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const item = e.target;
+      const canvas = item.querySelector('.proj__thumb');
+      if (canvas && !canvas.dataset.loaded) {
+        canvas.dataset.loaded = '1';
+        loadFirstFrame(canvas, srcMap.get(item));
+      }
+      thumbObs.unobserve(item);
+    });
+  }, { rootMargin: '300px' });
+
   items.forEach(item => {
     const img = item.querySelector('img');
     if (!img) return;
     const src = img.getAttribute('src');
     srcMap.set(item, src);
-
-    // 隱藏動圖，移除 src
     img.removeAttribute('src');
     img.style.display = 'none';
-
-    // 建 canvas 縮圖
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative; width:100%; display:block;';
+    item.insertBefore(wrap, img);
     const canvas = document.createElement('canvas');
     canvas.className = 'proj__thumb';
-    item.insertBefore(canvas, img);
-
-    // 疊播放圖示
+    canvas.width = 480; canvas.height = 270;
+    drawGradient(canvas);
+    wrap.appendChild(canvas);
     const playDiv = document.createElement('div');
     playDiv.className = 'proj__play';
-    playDiv.innerHTML = '<div class="play-icon">▶</div>';
-    item.insertBefore(playDiv, img);
-
-    // 載入 webp 取第一幀 — 不加 crossOrigin，避免本地 CORS 問題
-    const loader = new Image();
-    loader.onload = () => {
-      canvas.width  = loader.naturalWidth  || 480;
-      canvas.height = loader.naturalHeight || 270;
-      try {
-        canvas.getContext('2d').drawImage(loader, 0, 0);
-      } catch(e) {
-        // 萬一失敗，畫漸層佔位
-        const ctx = canvas.getContext('2d');
-        const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        g.addColorStop(0, '#1a0d2e'); g.addColorStop(1, '#0e1a30');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-      loader.src = ''; // 釋放記憶體
-    };
-    loader.onerror = () => {
-      canvas.width = 480; canvas.height = 270;
-      const ctx = canvas.getContext('2d');
-      const g = ctx.createLinearGradient(0, 0, 480, 270);
-      g.addColorStop(0, '#1a0d2e'); g.addColorStop(1, '#0e1a30');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 480, 270);
-    };
-    loader.src = src;
-
-    // Hover 互動
+    playDiv.innerHTML = '<div class="play-icon">&#9654;</div>';
+    wrap.appendChild(playDiv);
+    thumbObs.observe(item);
+    wrap.appendChild(img);
     item.addEventListener('mouseenter', () => {
       canvas.style.display = 'none';
-      playDiv.style.display = 'none';
       img.style.display = 'block';
+      item.classList.add('playing');
       if (!img.getAttribute('src')) img.src = src;
     });
     item.addEventListener('mouseleave', () => {
       img.style.display = 'none';
       canvas.style.display = 'block';
-      playDiv.style.display = 'flex';
-      img.removeAttribute('src'); // 重置，下次 hover 從頭播
+      item.classList.remove('playing');
+      img.removeAttribute('src');
     });
   });
 
-  // ── Lightbox ──
+  // GIF Lightbox
   let lbCur = 0;
   function lb(el) {
     lbCur = items.indexOf(el);
@@ -463,22 +801,62 @@
     document.getElementById('lb').classList.add('open');
     document.body.style.overflow = 'hidden';
   }
-  function lbClose(e){
-    if(e&&e.target!==document.getElementById('lb')&&!e.target.classList.contains('lightbox__close'))return;
+  function lbClose(e) {
+    if (e && e.target !== document.getElementById('lb') && !e.target.classList.contains('lightbox__close')) return;
     document.getElementById('lb').classList.remove('open');
-    document.body.style.overflow='';
+    document.body.style.overflow = '';
   }
-  function lbNav(dir,e){
-    e&&e.stopPropagation();
-    lbCur=(lbCur+dir+items.length)%items.length;
-    document.getElementById('lb-img').src=srcMap.get(items[lbCur])||'';
+  function lbNav(dir, e) {
+    e && e.stopPropagation();
+    lbCur = (lbCur + dir + items.length) % items.length;
+    document.getElementById('lb-img').src = srcMap.get(items[lbCur]) || '';
   }
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape')lbClose({target:document.getElementById('lb')});
-    if(e.key==='ArrowRight')lbNav(1);
-    if(e.key==='ArrowLeft')lbNav(-1);
+
+  // Video Lightbox
+  const vlb      = document.getElementById('vlb');
+  const vlbVid   = document.getElementById('vlb-vid');
+  const vlbTitle = document.getElementById('vlb-title');
+  const strips   = Array.from(document.querySelectorAll('.video-strip'));
+  let   vlbCur   = 0;
+
+  function vlbOpen(strip) {
+    vlbCur = strips.indexOf(strip);
+    const src   = strip.querySelector('video').getAttribute('src');
+    const title = strip.querySelector('.video-strip__name').textContent;
+    vlbVid.src  = src;
+    vlbTitle.textContent = title;
+    vlb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    vlbVid.play();
+  }
+  function vlbClose(e) {
+    if (e && e.target !== vlb && !e.target.classList.contains('vlb__close')) return;
+    vlb.classList.remove('open');
+    document.body.style.overflow = '';
+    vlbVid.pause();
+    vlbVid.src = '';
+  }
+  function vlbNav(dir, e) {
+    e && e.stopPropagation();
+    vlbCur = (vlbCur + dir + strips.length) % strips.length;
+    const strip = strips[vlbCur];
+    vlbVid.src  = strip.querySelector('video').getAttribute('src');
+    vlbTitle.textContent = strip.querySelector('.video-strip__name').textContent;
+    vlbVid.play();
+  }
+
+  strips.forEach(strip => {
+    strip.style.cursor = 'pointer';
+    strip.addEventListener('click', () => vlbOpen(strip));
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape')     { lbClose({}); vlbClose({}); }
+    if (e.key === 'ArrowLeft')  { if (vlb.classList.contains('open')) vlbNav(-1,null); else lbNav(-1,null); }
+    if (e.key === 'ArrowRight') { if (vlb.classList.contains('open')) vlbNav( 1,null); else lbNav( 1,null); }
   });
 </script>
 <script src="stars.js"></script>
 </body>
 </html>
+                                                         

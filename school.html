@@ -6,6 +6,210 @@
   <title>在學期間 — JieTing Portfolio</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── YouTube card grid ── */
+    .yt-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      padding: 0 6vw 60px;
+    }
+    .yt-card {
+      position: relative; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      cursor: pointer;
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+    }
+    .yt-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(244,114,182,.35);
+      box-shadow: 0 0 32px rgba(167,139,250,.15);
+    }
+    .yt-card__thumb {
+      width: 100%; display: block;
+      aspect-ratio: 16/9; object-fit: cover;
+      transition: transform .4s;
+    }
+    .yt-card:hover .yt-card__thumb { transform: scale(1.04); }
+    .yt-card__overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(7,6,15,.9) 0%, rgba(7,6,15,.2) 50%, transparent 100%);
+      pointer-events: none;
+    }
+    .yt-card__play {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -60%);
+      pointer-events: none;
+      transition: transform .2s;
+    }
+    .yt-card:hover .yt-card__play { transform: translate(-50%, -60%) scale(1.15); }
+    .yt-card__info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 16px 20px 18px;
+      pointer-events: none;
+    }
+    .yt-card__tag {
+      font-size: .58rem; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--pink); margin-bottom: 5px;
+    }
+    .yt-card__title {
+      font-family: var(--fn-zh); font-weight: 500;
+      font-size: .9rem; line-height: 1.4; color: var(--text);
+    }
+    /* ── YouTube lightbox ── */
+    .ytlb {
+      display: none; position: fixed; inset: 0; z-index: 300;
+      background: rgba(5,3,14,.92); backdrop-filter: blur(20px);
+      align-items: center; justify-content: center;
+    }
+    .ytlb.open { display: flex; }
+    .ytlb__card {
+      width: min(700px, 90vw);
+      border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 0 80px rgba(167,139,250,.18);
+      background: var(--bg2);
+      position: relative;
+    }
+    .ytlb__thumb {
+      width: 100%; display: block;
+      aspect-ratio: 16/9; object-fit: cover;
+      filter: brightness(.6);
+    }
+    .ytlb__center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px;
+    }
+    .ytlb__card-title {
+      font-family: var(--fn-zh); font-size: 1rem; font-weight: 500;
+      color: var(--text); text-align: center;
+      padding: 0 24px; text-shadow: 0 2px 12px rgba(0,0,0,.8);
+    }
+    .ytlb__watch-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 28px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff; font-weight: 700; font-size: .88rem;
+      text-decoration: none; letter-spacing: .03em;
+      box-shadow: 0 4px 24px rgba(244,114,182,.4);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .ytlb__watch-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(244,114,182,.55); }
+    .ytlb__close {
+      position: absolute; top: 24px; right: 28px;
+      font-size: 1.8rem; color: var(--dim2); cursor: pointer;
+      transition: color .2s; z-index: 10;
+    }
+    .ytlb__close:hover { color: var(--pink); }
+    @media(max-width:860px){ .yt-grid { grid-template-columns: repeat(2,1fr); } }
+    @media(max-width:480px){ .yt-grid { grid-template-columns: 1fr; } }
+    /* ── Graduation gallery ── */
+    .grad-section { padding: 0 6vw 48px; }
+    .grad-label {
+      font-size: .58rem; font-weight: 700; letter-spacing: .22em;
+      text-transform: uppercase; color: var(--pink);
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .grad-label::after { content:''; flex:1; height:1px; background:var(--border); max-width:48px; }
+    .img-grid {
+      display: grid; gap: 10px;
+    }
+    .img-grid--16-9  { grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); }
+    .img-grid--sq    { grid-template-columns: repeat(auto-fill, minmax(140px,1fr)); }
+    .img-grid--wide  { grid-template-columns: 1fr; }
+    .img-grid--3col  { grid-template-columns: repeat(3,1fr); }
+    .img-card {
+      border-radius: 10px; overflow: hidden;
+      background: var(--bg2); border: 1px solid var(--border);
+      cursor: zoom-in;
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+    }
+    .img-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(244,114,182,.3);
+      box-shadow: 0 0 24px rgba(167,139,250,.12);
+    }
+    .img-card img {
+      width: 100%; display: block; object-fit: cover;
+      transition: transform .4s;
+    }
+    .img-card:hover img { transform: scale(1.04); }
+    .img-card--poster img { aspect-ratio: 3/4; }
+    .img-card--16-9 img  { aspect-ratio: 16/9; }
+    .img-card--sq img    { aspect-ratio: 1/1; }
+    /* Image lightbox */
+    .imlb {
+      display: none; position: fixed; inset: 0; z-index: 400;
+      background: rgba(5,3,14,.94); backdrop-filter: blur(16px);
+      align-items: center; justify-content: center;
+    }
+    .imlb.open { display: flex; }
+    .imlb img {
+      max-width: 92vw; max-height: 90vh;
+      border-radius: 10px;
+      box-shadow: 0 0 60px rgba(0,0,0,.6);
+      object-fit: contain;
+    }
+    .imlb__close {
+      position: absolute; top: 24px; right: 28px;
+      font-size: 1.8rem; color: var(--dim2); cursor: pointer; transition: color .2s;
+    }
+    .imlb__close:hover { color: var(--pink); }
+    .imlb__prev, .imlb__next {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      font-size: 2.4rem; color: var(--dim2); cursor: pointer;
+      padding: 16px; transition: color .2s; user-select: none;
+    }
+    .imlb__prev { left: 12px; }
+    .imlb__next { right: 12px; }
+    .imlb__prev:hover, .imlb__next:hover { color: var(--pink); }
+    /* ── Generic single-card carousel ── */
+    .sc-wrap {
+      margin-top: 10px;
+    }
+    .sc-row {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sc-window {
+      flex: 1; overflow: hidden; border-radius: 10px;
+    }
+    .sc-track {
+      display: flex;
+      transition: transform .35s ease;
+    }
+    .sc-track .img-card {
+      flex: 0 0 100%; cursor: zoom-in; border-radius: 10px;
+    }
+    /* Square (pose) */
+    .sc-wrap--sq .sc-track .img-card img {
+      aspect-ratio: 1/1; object-fit: contain; background: var(--bg2);
+    }
+    /* 16:9 */
+    .sc-wrap--wide .sc-track .img-card img {
+      aspect-ratio: 16/9; object-fit: cover;
+    }
+    /* constrain pose carousel width */
+    .sc-wrap--sq { max-width: 340px; }
+    .pose-btn {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(255,255,255,.06); border: 1px solid var(--border);
+      color: var(--dim2); font-size: 1.2rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color .2s, color .2s, background .2s;
+    }
+    .pose-btn:hover { border-color: var(--pink); color: var(--pink); background: rgba(244,114,182,.08); }
+    .sc-counter {
+      text-align: right; font-size: .62rem; color: var(--dim);
+      letter-spacing: .1em; margin-top: 5px;
+    }
+    @media(max-width:700px){
+      .img-grid--3col { grid-template-columns: repeat(2,1fr); }
+      .img-grid--sq   { grid-template-columns: repeat(auto-fill, minmax(100px,1fr)); }
+    }
+  </style>
 </head>
 <body>
 
@@ -20,11 +224,11 @@
 <nav class="nav">
   <a href="index.html" class="nav__logo">JieTing</a>
   <ul class="nav__links">
-    <li><a href="index.html">首頁</a></li>
+    <li><a href="index.html">Home</a></li>
     <li><a href="borden.html">BORDEN</a></li>
     <li><a href="jumbo.html">JUMBO</a></li>
-    <li><a href="school.html" class="active">在學期間</a></li>
-    <li><a href="about.html">關於我</a></li>
+    <li><a href="school.html" class="active">Early Works</a></li>
+    <li><a href="about.html">About</a></li>
   </ul>
 </nav>
 
@@ -32,7 +236,7 @@
 
   <div class="wpage-hero fi">
     <p class="wpage-hero__co">Academic Works</p>
-    <h1 class="wpage-hero__title">在學期間</h1>
+    <h1 class="wpage-hero__title">Early Works</h1>
     <div class="wpage-hero__tags">
       <span class="tag tag--filled">大學畢製</span>
       <span class="tag tag--filled">MV 動畫</span>
@@ -45,27 +249,175 @@
 
   <!-- 畢製 -->
   <div class="gsection fi">
-    <p class="slabel">畢業製作</p>
-    <h2 class="stitle">大學<em>畢製</em></h2>
-    <p class="ssub">樹德科技大學動畫與遊戲設計系畢業製作。</p>
+    <p class="slabel">Graduation Project</p>
+    <h2 class="stitle">色散症 <em>Optictsia</em></h2>
+    <p class="ssub">樹德科技大學動畫與遊戲設計系畢業製作——以色覺障礙為主題的互動遊戲。</p>
   </div>
-  <div class="gallery" style="padding-bottom:20px;">
-    <div class="gitem gitem--empty fi"><div class="icon">🎓</div><span>畢製主視覺 — 待上傳</span></div>
-    <div class="gitem gitem--empty fi d1"><div class="icon">🎬</div><span>動畫影片 — 待上傳</span></div>
+
+  <!-- 主視覺 -->
+  <div class="grad-section fi">
+    <p class="grad-label">主視覺 · Poster</p>
+    <div style="display:flex; gap:10px; align-items:flex-start;">
+      <div class="img-card img-card--poster" style="width:160px; flex-shrink:0;" onclick="imOpen(this,'optictsia')">
+        <img src="assets/images/earlyWorks/optictsia/色散症Optictsia_海報1.png" alt="海報" loading="lazy">
+      </div>
+      <div class="img-card img-card--16-9" style="flex:1;" onclick="imOpen(this,'optictsia')">
+        <img src="assets/images/earlyWorks/optictsia/名片正面.png" alt="名片" loading="lazy">
+      </div>
+    </div>
+  </div>
+
+  <!-- 角色 -->
+  <div class="grad-section fi">
+    <p class="grad-label">角色設計 · Characters</p>
+    <div class="img-grid" style="grid-template-columns: repeat(3,1fr); gap:10px;">
+      <div class="img-card" onclick="imOpen(this,'optictsia')">
+        <img src="assets/images/earlyWorks/optictsia/A.png" alt="Character A" loading="lazy">
+      </div>
+      <div class="img-card" onclick="imOpen(this,'optictsia')">
+        <img src="assets/images/earlyWorks/optictsia/B.png" alt="Character B" loading="lazy">
+      </div>
+      <div class="img-card" onclick="imOpen(this,'optictsia')">
+        <img src="assets/images/earlyWorks/optictsia/C.png" alt="Character C" loading="lazy">
+      </div>
+    </div>
+    <!-- 角色動圖：縮小版並排 -->
+    <div style="display:flex; gap:10px; margin-top:10px; justify-content:flex-start;">
+      <div class="img-card img-card--sq" style="width:100px; flex-shrink:0;" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/A.gif" alt="A" loading="lazy"></div>
+      <div class="img-card img-card--sq" style="width:100px; flex-shrink:0;" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/B.gif" alt="B" loading="lazy"></div>
+      <div class="img-card img-card--sq" style="width:100px; flex-shrink:0;" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/C.gif" alt="C" loading="lazy"></div>
+    </div>
+    <!-- Pose 輪播 -->
+    <div class="sc-wrap sc-wrap--sq" data-sc="pose">
+      <div class="sc-row">
+        <button class="pose-btn" onclick="scNav('pose',-1)">‹</button>
+        <div class="sc-window"><div class="sc-track">
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/01.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/02.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/03.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/04.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/05.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/06.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/07.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/08.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/09.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/10.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/11.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/12.png" alt="" loading="lazy"></div>
+        </div></div>
+        <button class="pose-btn" onclick="scNav('pose',1)">›</button>
+      </div>
+      <p class="sc-counter" id="sc-pose-counter">1 / 12</p>
+    </div>
+  </div>
+
+  <!-- 遊戲場景 -->
+  <div class="grad-section fi">
+    <p class="grad-label">遊戲場景 · Game Scenes</p>
+    <div class="sc-wrap sc-wrap--wide" data-sc="scene">
+      <div class="sc-row">
+        <button class="pose-btn" onclick="scNav('scene',-1)">‹</button>
+        <div class="sc-window"><div class="sc-track">
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲場景01.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲場景02.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲場景03.png" alt="" loading="lazy"></div>
+        </div></div>
+        <button class="pose-btn" onclick="scNav('scene',1)">›</button>
+      </div>
+      <p class="sc-counter" id="sc-scene-counter">1 / 3</p>
+    </div>
+  </div>
+
+  <!-- 遊戲畫面 -->
+  <div class="grad-section fi">
+    <p class="grad-label">遊戲畫面 · Screenshots</p>
+    <div class="sc-wrap sc-wrap--wide" data-sc="shot">
+      <div class="sc-row">
+        <button class="pose-btn" onclick="scNav('shot',-1)">‹</button>
+        <div class="sc-window"><div class="sc-track">
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面01.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面02.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面03.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面04.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面05.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面06.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面07.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面08.jpg" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面09.jpg" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面10.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面11.jpg" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面12.png" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面13.jpg" alt="" loading="lazy"></div>
+          <div class="img-card" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/遊戲畫面14.jpg" alt="" loading="lazy"></div>
+        </div></div>
+        <button class="pose-btn" onclick="scNav('shot',1)">›</button>
+      </div>
+      <p class="sc-counter" id="sc-shot-counter">1 / 14</p>
+    </div>
+  </div>
+
+  <!-- 製作過程 -->
+  <div class="grad-section fi">
+    <p class="grad-label">製作過程 · Process</p>
+    <div class="img-grid img-grid--16-9">
+      <div class="img-card img-card--16-9" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/製作過程圖01.png" alt="" loading="lazy"></div>
+      <div class="img-card img-card--16-9" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/製作過程圖02.png" alt="" loading="lazy"></div>
+      <div class="img-card img-card--16-9" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/圖片5.webp" alt="" loading="lazy"></div>
+      <div class="img-card img-card--16-9" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/圖片6.webp" alt="" loading="lazy"></div>
+      <div class="img-card img-card--16-9" onclick="imOpen(this,'optictsia')"><img src="assets/images/earlyWorks/optictsia/圖片7.webp" alt="" loading="lazy"></div>
+    </div>
   </div>
 
   <div class="divider"></div>
 
-  <!-- MV -->
+  <!-- Video Works -->
   <div class="gsection fi">
-    <p class="slabel">MV 動畫</p>
+    <p class="slabel">Animation & Film</p>
     <h2 class="stitle">影音<em>作品</em></h2>
-    <p class="ssub">包含幽谷瓦歷思【殺豬日】官方 MV、企業形象影片等。</p>
+    <p class="ssub">動畫廣告、MV、企業形象影片。</p>
   </div>
-  <div class="gallery" style="padding-bottom:20px;">
-    <div class="gitem gitem--empty fi"><div class="icon">🎵</div><span>殺豬日 MV — 待嵌入</span></div>
-    <div class="gitem gitem--empty fi d1"><div class="icon">🏢</div><span>企業形象影片 — 待上傳</span></div>
-    <div class="gitem gitem--empty fi d2"><div class="icon">📱</div><span>廣告動畫 — 待上傳</span></div>
+
+  <div class="yt-grid">
+    <!-- 殺豬日 MV -->
+    <div class="yt-card fi" onclick="ytOpen('Wow918ZWoow')">
+      <img class="yt-card__thumb" src="https://img.youtube.com/vi/Wow918ZWoow/hqdefault.jpg" alt="殺豬日 MV" loading="lazy">
+      <div class="yt-card__overlay"></div>
+      <div class="yt-card__play"><div class="play-icon">▶</div></div>
+      <div class="yt-card__info">
+        <p class="yt-card__tag">Official MV · Animation</p>
+        <p class="yt-card__title">幽谷瓦歷思【殺豬日 smipaq babuy】</p>
+      </div>
+    </div>
+    <!-- 臺灣港務公司 -->
+    <div class="yt-card fi d1" onclick="ytOpen('HJ-YTxENHhQ')">
+      <img class="yt-card__thumb" src="https://img.youtube.com/vi/HJ-YTxENHhQ/hqdefault.jpg" alt="臺灣港務公司" loading="lazy">
+      <div class="yt-card__overlay"></div>
+      <div class="yt-card__play"><div class="play-icon">▶</div></div>
+      <div class="yt-card__info">
+        <p class="yt-card__tag">Corporate Film · Motion Design</p>
+        <p class="yt-card__title">臺灣港務公司｜智慧海港領航未來</p>
+      </div>
+    </div>
+    <!-- 卡蹦萌學院 -->
+    <div class="yt-card fi d2" onclick="ytOpen('Ctr1hUhy07g')">
+      <img class="yt-card__thumb" src="https://img.youtube.com/vi/Ctr1hUhy07g/hqdefault.jpg" alt="卡蹦萌學院" loading="lazy">
+      <div class="yt-card__overlay"></div>
+      <div class="yt-card__play"><div class="play-icon">▶</div></div>
+      <div class="yt-card__info">
+        <p class="yt-card__tag">Animation AD · Character</p>
+        <p class="yt-card__title">愛上影 × 卡蹦萌學院《形象動畫廣告》</p>
+      </div>
+    </div>
+    <!-- 智慧車聯網 -->
+    <div class="yt-card fi d3" onclick="ytOpen('fDUAdee26d0')">
+      <img class="yt-card__thumb" src="https://img.youtube.com/vi/fDUAdee26d0/hqdefault.jpg" alt="智慧車聯網" loading="lazy">
+      <div class="yt-card__overlay"></div>
+      <div class="yt-card__play"><div class="play-icon">▶</div></div>
+      <div class="yt-card__info">
+        <p class="yt-card__tag">Motion Infographic</p>
+        <p class="yt-card__title">【智慧車】車聯網</p>
+      </div>
+    </div>
   </div>
 
   <div class="divider"></div>
@@ -96,6 +448,28 @@
 
 </main>
 
+<!-- Image Lightbox -->
+<div class="imlb" id="imlb" onclick="imClose(event)">
+  <span class="imlb__close" onclick="imClose({})">✕</span>
+  <span class="imlb__prev" onclick="imNav(-1,event)">‹</span>
+  <img id="imlb-img" src="" alt="">
+  <span class="imlb__next" onclick="imNav(1,event)">›</span>
+</div>
+
+<!-- YouTube Lightbox -->
+<div class="ytlb" id="ytlb" onclick="ytClose(event)">
+  <span class="ytlb__close" onclick="ytClose({})">✕</span>
+  <div class="ytlb__card">
+    <img id="ytlb-thumb" class="ytlb__thumb" src="" alt="">
+    <div class="ytlb__center">
+      <p id="ytlb-title" class="ytlb__card-title"></p>
+      <a id="ytlb-link" class="ytlb__watch-btn" href="" target="_blank" rel="noopener">
+        ▶ &nbsp;Watch on YouTube
+      </a>
+    </div>
+  </div>
+</div>
+
 <footer>
   <span class="flogo">JieTing</span>
   <span class="fcopy">© 2024 張捷婷 · All rights reserved</span>
@@ -112,6 +486,75 @@
   (function tick(){c.style.left=mx+'px';c.style.top=my+'px';rx+=(mx-rx)*.13;ry+=(my-ry)*.13;r.style.left=rx+'px';r.style.top=ry+'px';requestAnimationFrame(tick);})();
   const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.08});
   document.querySelectorAll('.fi').forEach(el=>obs.observe(el));
+
+  // Generic single-card carousel
+  const scState = {};
+  document.querySelectorAll('[data-sc]').forEach(wrap => {
+    const id = wrap.dataset.sc;
+    const track = wrap.querySelector('.sc-track');
+    scState[id] = { cur: 0, total: track.children.length, track };
+  });
+  window.scNav = function(id, dir) {
+    const s = scState[id];
+    if (!s) return;
+    s.cur = (s.cur + dir + s.total) % s.total;
+    s.track.style.transform = `translateX(-${s.cur * 100}%)`;
+    const counter = document.getElementById(`sc-${id}-counter`);
+    if (counter) counter.textContent = `${s.cur + 1} / ${s.total}`;
+  };
+
+  // Image Lightbox
+  const imlb = document.getElementById('imlb');
+  const imlbImg = document.getElementById('imlb-img');
+  let imCards = [], imCur = 0;
+
+  function imOpen(el, group) {
+    imCards = Array.from(document.querySelectorAll(`[onclick*="'${group}'"] img`));
+    const src = el.querySelector('img').src;
+    imCur = imCards.findIndex(i => i.src === src);
+    imlbImg.src = src;
+    imlb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function imClose(e) {
+    if (e && e.target !== imlb && !e.target.classList.contains('imlb__close')) return;
+    imlb.classList.remove('open');
+    imlbImg.src = '';
+    document.body.style.overflow = '';
+  }
+  function imNav(dir, e) {
+    e && e.stopPropagation();
+    imCur = (imCur + dir + imCards.length) % imCards.length;
+    imlbImg.src = imCards[imCur].src;
+  }
+  document.addEventListener('keydown', e => {
+    if (!imlb.classList.contains('open')) return;
+    if (e.key === 'Escape')     imClose({});
+    if (e.key === 'ArrowLeft')  imNav(-1, null);
+    if (e.key === 'ArrowRight') imNav(1, null);
+  });
+
+  // YouTube preview lightbox（影片禁止嵌入時的最佳方案）
+  const ytlb  = document.getElementById('ytlb');
+  const ytVids = {
+    'Wow918ZWoow': '幽谷瓦歷思【殺豬日 smipaq babuy】Official MV',
+    'HJ-YTxENHhQ': '臺灣港務公司｜智慧海港領航未來',
+    'Ctr1hUhy07g': '愛上影 × 卡蹦萌學院《形象動畫廣告》',
+    'fDUAdee26d0': '【智慧車】車聯網',
+  };
+  function ytOpen(id) {
+    document.getElementById('ytlb-thumb').src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+    document.getElementById('ytlb-title').textContent = ytVids[id] || '';
+    document.getElementById('ytlb-link').href = `https://youtu.be/${id}`;
+    ytlb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function ytClose(e) {
+    if (e && e.target !== ytlb && !e.target.classList.contains('ytlb__close')) return;
+    ytlb.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') ytClose({}); });
 </script>
 <script src="stars.js"></script>
 </body>
