@@ -1,9 +1,9 @@
 /* ==========================================
    JieTing Portfolio — Shared Stylesheet
-   Fonts: Syne 800 (display) · Space Grotesk (body) · Noto Sans TC (zh)
+   Fonts: Unbounded 700/900 (display) · Space Grotesk (body) · Noto Sans TC (zh)
    ========================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Grotesk:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Space+Grotesk:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap');
 
 /* ── Variables ── */
 :root {
@@ -18,7 +18,7 @@
   --dim2:    #9d93b8;
   --border:  rgba(167,139,250,0.14);
   --nav-h:   68px;
-  --fn-disp: 'Syne', sans-serif;
+  --fn-disp: 'Unbounded', sans-serif;
   --fn-body: 'Space Grotesk', sans-serif;
   --fn-zh:   'Noto Sans TC', sans-serif;
   --radius:  14px;
@@ -334,13 +334,15 @@ footer {
    ========================================== */
 #starfield-bg { position:fixed; inset:0; z-index:0; pointer-events:none; width:100vw; height:100vh; }
 .aurora-sub { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
-.aurora-sub .blob { position:absolute; border-radius:50%; filter:blur(90px); will-change:transform; opacity:.5; }
-.aurora-sub .blob-1 { width:65vw;height:65vw; background:radial-gradient(circle at 40% 40%,rgba(100,50,210,.85) 0%,rgba(70,20,150,.4) 40%,transparent 70%); top:-18%;right:-12%; animation:blobDrift1 14s ease-in-out infinite; }
-.aurora-sub .blob-2 { width:50vw;height:50vw; background:radial-gradient(circle at 60% 50%,rgba(210,55,130,.8) 0%,rgba(170,25,90,.35) 40%,transparent 70%); bottom:-22%;left:-15%; animation:blobDrift2 18s ease-in-out infinite; }
-.aurora-sub .blob-3 { width:28vw;height:28vw; background:radial-gradient(circle at 50% 50%,rgba(55,95,230,.65) 0%,transparent 70%); top:35%;left:42%; animation:blobDrift3 11s ease-in-out infinite; opacity:.22; }
+.aurora-sub .blob { position:absolute; inset:0; }
+.aurora-sub .blob { position:absolute; border-radius:50%; filter:blur(75px); }
+.aurora-sub .blob-1 { width:65vw;height:65vw;top:-18%;right:-12%;background:radial-gradient(circle at 40% 40%,rgba(100,50,210,.75) 0%,rgba(70,20,150,.35) 40%,transparent 70%); opacity:.6; animation:blobDrift1 14s ease-in-out infinite; }
+.aurora-sub .blob-2 { width:50vw;height:50vw;bottom:-22%;left:-15%;background:radial-gradient(circle at 60% 50%,rgba(210,55,130,.7) 0%,rgba(170,25,90,.3) 40%,transparent 70%); opacity:.55; animation:blobDrift2 18s ease-in-out infinite; }
+.aurora-sub .blob-3 { width:28vw;height:28vw;top:32%;left:40%;background:radial-gradient(circle at 50% 50%,rgba(55,95,230,.6) 0%,transparent 70%); opacity:.3; animation:blobDrift3 11s ease-in-out infinite; }
 @keyframes blobDrift1 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(-5%,4%) scale(1.05)} 66%{transform:translate(3%,-3%) scale(0.95)} }
 @keyframes blobDrift2 { 0%,100%{transform:translate(0,0) scale(1)} 40%{transform:translate(6%,-5%) scale(1.08)} 70%{transform:translate(-3%,3%) scale(0.96)} }
 @keyframes blobDrift3 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-8%,6%) scale(1.12)} }
-.aurora-vignette { position:fixed; inset:0; z-index:2; pointer-events:none; background:radial-gradient(ellipse 80% 80% at 50% 50%,transparent 20%,rgba(7,6,15,.75) 100%); }
-.aurora-grid { position:fixed; inset:0; z-index:3; pointer-events:none; background-image:radial-gradient(rgba(167,139,250,.13) 1px,transparent 1px); background-size:40px 40px; opacity:.45; mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,black 20%,transparent 100%); }
+.cyber-grid-sub { position:fixed;inset:0;z-index:2;pointer-events:none; background-image:linear-gradient(rgba(140,100,255,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(140,100,255,.10) 1px,transparent 1px); background-size:96px 96px; background-position:center center; }
+.aurora-vignette { position:fixed; inset:0; z-index:3; pointer-events:none; background:radial-gradient(ellipse 82% 82% at 50% 50%,transparent 22%,rgba(7,6,15,.82) 100%); }
+.aurora-grid { display:none; }
 .nav, .page, footer { position:relative; z-index:10; }

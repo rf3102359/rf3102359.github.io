@@ -6,11 +6,132 @@
   <title>BORDEN — JieTing Portfolio</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Project section ── */
+    .proj { padding: 60px 6vw 0; }
+    .proj:last-of-type { padding-bottom: 80px; }
+    .proj__header {
+      display: flex; align-items: baseline; gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .proj__num {
+      font-family: var(--fn-disp); font-weight: 900;
+      font-size: 1rem; color: var(--pink); letter-spacing: .05em;
+    }
+    .proj__name {
+      font-family: var(--fn-disp); font-weight: 700;
+      font-size: 1.3rem; letter-spacing: -.01em;
+    }
+    /* Image grid — auto-fill, uniform height */
+    .proj__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .proj__item {
+      border-radius: 10px; overflow: hidden;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+      cursor: zoom-in;
+    }
+    .proj__item:hover {
+      transform: translateY(-3px);
+      border-color: rgba(244,114,182,.3);
+      box-shadow: 0 0 24px rgba(167,139,250,.12);
+    }
+    .proj__item img {
+      width: 100%; display: block;
+      aspect-ratio: 16/9; object-fit: cover;
+      transition: transform .4s;
+    }
+    .proj__item:hover img { transform: scale(1.03); }
+    /* canvas 靜態縮圖 */
+    .proj__thumb {
+      width: 100%; display: block;
+      aspect-ratio: 16/9; object-fit: cover;
+      transition: transform .4s;
+    }
+    .proj__item:hover .proj__thumb { transform: scale(1.03); }
+    /* play overlay 疊在 canvas 上 */
+    .proj__play {
+      position: absolute;
+      inset: 0; bottom: auto;
+      height: calc(100% - 36px); /* 不蓋到 caption */
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+    .proj__item:hover .proj__play { opacity: 0; }
+    .play-icon {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1.5px solid rgba(244,114,182,.6);
+      background: rgba(0,0,0,.35);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--pink); font-size: .9rem;
+      transition: transform .2s, border-color .2s;
+    }
+    .proj__item:hover .play-icon { transform: scale(1.12); border-color: var(--pink); }
+    /* 全局提示 */
+    .hover-hint {
+      text-align: center;
+      font-size: .7rem; letter-spacing: .14em; color: var(--dim);
+      text-transform: uppercase; padding: 28px 0 0;
+      font-family: var(--fn-body);
+    }
+    .hover-hint span {
+      border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 16px;
+    }
+    .proj__cap {
+      padding: 8px 12px;
+      font-size: .7rem; color: var(--dim2);
+      font-family: var(--fn-zh); letter-spacing: .04em;
+    }
+
+    /* ── Lightbox ── */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(5,3,14,.92);
+      backdrop-filter: blur(12px);
+      align-items: center; justify-content: center;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 90vw; max-height: 88vh;
+      border-radius: 10px;
+      box-shadow: 0 0 60px rgba(0,0,0,.6);
+    }
+    .lightbox__close {
+      position: absolute; top: 24px; right: 28px;
+      font-size: 1.8rem; color: var(--dim2);
+      cursor: pointer; line-height: 1;
+      transition: color .2s;
+    }
+    .lightbox__close:hover { color: var(--pink); }
+    .lightbox__prev, .lightbox__next {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      font-size: 2rem; color: var(--dim2); cursor: pointer;
+      padding: 12px; transition: color .2s;
+      user-select: none;
+    }
+    .lightbox__prev { left: 20px; }
+    .lightbox__next { right: 20px; }
+    .lightbox__prev:hover, .lightbox__next:hover { color: var(--pink); }
+  </style>
 </head>
 <body>
 
 <canvas id="starfield-bg"></canvas>
-<div class="aurora-sub"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+<div class="aurora-sub">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+<div class="cyber-grid-sub"></div>
 <div class="aurora-vignette"></div>
 <div class="aurora-grid"></div>
 <div id="cur"></div>
@@ -30,7 +151,7 @@
 <main class="page">
 
   <div class="wpage-hero fi">
-    <p class="wpage-hero__co">Company · iGaming</p>
+    <p class="wpage-hero__co">Company · iGaming · 2023–2024</p>
     <h1 class="wpage-hero__title">BORDEN</h1>
     <div class="wpage-hero__tags">
       <span class="tag tag--filled">Slot VFX</span>
@@ -42,26 +163,212 @@
     </div>
   </div>
 
-  <div class="gallery">
-    <div class="gitem gitem--empty fi">
-      <div class="icon">🎰</div>
-      <span>Slot 特效影片 — 待上傳</span>
+  <p class="hover-hint"><span>✦ Hover to play animation</span></p>
+
+  <!-- 001 Three Little Pigs -->
+  <div class="proj fi">
+    <div class="proj__header">
+      <span class="proj__num">001</span>
+      <span class="proj__name">Three Little Pigs</span>
     </div>
-    <div class="gitem gitem--empty fi d1">
-      <div class="icon">✨</div>
-      <span>Spine 動畫整合 — 待上傳</span>
+    <div class="proj__grid">
+      <div class="proj__item" onclick="lb(this)">
+        <img src="assets/gif/borden/001_three-little-pigs/three-little-pigs_JP02.webp" alt="Three Little Pigs JP" loading="lazy">
+        <p class="proj__cap">JP 特效</p>
+      </div>
+      <div class="proj__item" onclick="lb(this)">
+        <img src="assets/gif/borden/001_three-little-pigs/three-little-pigs_lucky-wheel.webp" alt="Lucky Wheel" loading="lazy">
+        <p class="proj__cap">Lucky Wheel</p>
+      </div>
+      <div class="proj__item" onclick="lb(this)">
+        <img src="assets/gif/borden/001_three-little-pigs/three-little-pigs_mechanism.webp" alt="Mechanism" loading="lazy">
+        <p class="proj__cap">機制動畫</p>
+      </div>
     </div>
-    <div class="gitem gitem--empty fi d2">
-      <div class="icon">⚡</div>
-      <span>Shader 特效 — 待上傳</span>
+  </div>
+
+  <!-- 002 Hot 777 -->
+  <div class="proj fi">
+    <div class="proj__header">
+      <span class="proj__num">002</span>
+      <span class="proj__name">Hot 777</span>
     </div>
-    <div class="gitem gitem--empty fi d3">
-      <div class="icon">🎨</div>
-      <span>UI 動態設計 — 待上傳</span>
+    <div class="proj__grid">
+      <div class="proj__item" onclick="lb(this)">
+        <img src="assets/gif/borden/002_hot-777/hot777_LOGO.webp" alt="LOGO" loading="lazy">
+        <p class="proj__cap">LOGO 動畫</p>
+      </div>
+      <div class="proj__item" onclick="lb(this)">
+        <img src="assets/gif/borden/002_hot-777/hot777_coins.webp" alt="Coins" loading="lazy">
+        <p class="proj__cap">金幣特效</p>
+      </div>
+      <div class="proj__item" onclick="lb(this)">
+        <img src="assets/gif/borden/002_hot-777/hot777_idle.webp" alt="Idle" loading="lazy">
+        <p class="proj__cap">Idle 待機動畫</p>
+      </div>
+      <div class="proj__item" onclick="lb(this)">
+        <img src="assets/gif/borden/002_hot-777/hot777_win.webp" alt="Win" loading="lazy">
+        <p class="proj__cap">Win 特效</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 003 Lucky 99 -->
+  <div class="proj fi">
+    <div class="proj__header">
+      <span class="proj__num">003</span>
+      <span class="proj__name">Lucky 99</span>
+    </div>
+    <div class="proj__grid">
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/003_lucky99/Lucky99_LOGO.webp" alt="" loading="lazy"><p class="proj__cap">LOGO 動畫</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/003_lucky99/Lucky99_lobby01.webp" alt="" loading="lazy"><p class="proj__cap">Lobby 01</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/003_lucky99/Lucky99_lobby02.webp" alt="" loading="lazy"><p class="proj__cap">Lobby 02</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/003_lucky99/AC_lobby.webp" alt="" loading="lazy"><p class="proj__cap">AC Lobby</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/003_lucky99/858_JP-large-text.webp" alt="" loading="lazy"><p class="proj__cap">JP 大字特效</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/003_lucky99/858_JP-signboard.webp" alt="" loading="lazy"><p class="proj__cap">JP 看板</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/003_lucky99/858_background.webp" alt="" loading="lazy"><p class="proj__cap">背景動畫</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/003_lucky99/858_roulette-gold.webp" alt="" loading="lazy"><p class="proj__cap">金色輪盤</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/003_lucky99/858_roulette-silver.webp" alt="" loading="lazy"><p class="proj__cap">銀色輪盤</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/003_lucky99/858_roulette-particles03.webp" alt="" loading="lazy"><p class="proj__cap">粒子特效</p></div>
+    </div>
+  </div>
+
+  <!-- 004 Poker X -->
+  <div class="proj fi">
+    <div class="proj__header">
+      <span class="proj__num">004</span>
+      <span class="proj__name">Poker X</span>
+    </div>
+    <div class="proj__grid">
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/004_poker-x/poker-x_LOGO.webp" alt="" loading="lazy"><p class="proj__cap">LOGO 動畫</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/004_poker-x/poker-x_lucky-wheel01.webp" alt="" loading="lazy"><p class="proj__cap">Lucky Wheel 01</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/004_poker-x/poker-x_lucky-wheel02.webp" alt="" loading="lazy"><p class="proj__cap">Lucky Wheel 02</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/004_poker-x/poker-x_mechanism01.webp" alt="" loading="lazy"><p class="proj__cap">機制動畫 01</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/004_poker-x/poker-x_mechanism02.webp" alt="" loading="lazy"><p class="proj__cap">機制動畫 02</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/004_poker-x/poker-x_win-score_en.webp" alt="" loading="lazy"><p class="proj__cap">Win Score</p></div>
+    </div>
+  </div>
+
+  <!-- 005 Medusa -->
+  <div class="proj fi">
+    <div class="proj__header">
+      <span class="proj__num">005</span>
+      <span class="proj__name">Medusa</span>
+    </div>
+    <div class="proj__grid">
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/005_medusa/medusa_LOGO_en.webp" alt="" loading="lazy"><p class="proj__cap">LOGO EN</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/005_medusa/medusa_LOGO_zh.webp" alt="" loading="lazy"><p class="proj__cap">LOGO ZH</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/005_medusa/Interface_Horizontal_Main.webp" alt="" loading="lazy"><p class="proj__cap">主畫面 (橫式)</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/005_medusa/Interface_Horizontal_Free.webp" alt="" loading="lazy"><p class="proj__cap">Free Game (橫式)</p></div>
+    </div>
+  </div>
+
+  <!-- 006 Gold Rush -->
+  <div class="proj fi">
+    <div class="proj__header">
+      <span class="proj__num">006</span>
+      <span class="proj__name">Gold Rush</span>
+    </div>
+    <div class="proj__grid">
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/006_gold-rush/gold-rush_LOGO_en.webp" alt="" loading="lazy"><p class="proj__cap">LOGO EN</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/006_gold-rush/gold-rush_LOGO_zh.webp" alt="" loading="lazy"><p class="proj__cap">LOGO ZH</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/006_gold-rush/gold-rush_reel-frame.webp" alt="" loading="lazy"><p class="proj__cap">Reel Frame</p></div>
+    </div>
+  </div>
+
+  <!-- 007 Lobby -->
+  <div class="proj fi">
+    <div class="proj__header">
+      <span class="proj__num">007</span>
+      <span class="proj__name">Lobby</span>
+    </div>
+    <div class="proj__grid">
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/007_lobby/IGaming_LOGO.webp" alt="" loading="lazy"><p class="proj__cap">iGaming LOGO</p></div>
+    </div>
+  </div>
+
+  <!-- 008 Golden Treasury -->
+  <div class="proj fi">
+    <div class="proj__header">
+      <span class="proj__num">008</span>
+      <span class="proj__name">Golden Treasury</span>
+    </div>
+    <div class="proj__grid">
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/008_golden-treasury/golden-treasury_LOGO.webp" alt="" loading="lazy"><p class="proj__cap">LOGO 動畫</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/008_golden-treasury/golden-treasury_full-reel.webp" alt="" loading="lazy"><p class="proj__cap">Full Reel</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/008_golden-treasury/golden-treasury_mechanism.webp" alt="" loading="lazy"><p class="proj__cap">機制動畫</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/008_golden-treasury/golden-treasury_objects.webp" alt="" loading="lazy"><p class="proj__cap">物件特效</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/008_golden-treasury/golden-treasury_MG-bg02.webp" alt="" loading="lazy"><p class="proj__cap">MG 背景</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/008_golden-treasury/golden-treasury_FG-bg02.webp" alt="" loading="lazy"><p class="proj__cap">FG 背景</p></div>
+    </div>
+  </div>
+
+  <!-- 009 Thor -->
+  <div class="proj fi">
+    <div class="proj__header">
+      <span class="proj__num">009</span>
+      <span class="proj__name">Thor</span>
+    </div>
+    <div class="proj__grid">
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/009_thor/thor_BONUS.webp" alt="" loading="lazy"><p class="proj__cap">Bonus 特效</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/009_thor/thor_objects.webp" alt="" loading="lazy"><p class="proj__cap">物件動畫</p></div>
+    </div>
+  </div>
+
+  <!-- 010 Banana Monkey -->
+  <div class="proj fi">
+    <div class="proj__header">
+      <span class="proj__num">010</span>
+      <span class="proj__name">Banana Monkey</span>
+    </div>
+    <div class="proj__grid">
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/010_banana-monkey/banana-monkey_leaderboard.webp" alt="" loading="lazy"><p class="proj__cap">Leaderboard</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/010_banana-monkey/banana-monkey_objects.webp" alt="" loading="lazy"><p class="proj__cap">物件動畫</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/010_banana-monkey/banana-monkey_quick-stop.webp" alt="" loading="lazy"><p class="proj__cap">Quick Stop</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/010_banana-monkey/banana-monkey_win01.webp" alt="" loading="lazy"><p class="proj__cap">Win 特效 01</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/010_banana-monkey/banana-monkey_win02.webp" alt="" loading="lazy"><p class="proj__cap">Win 特效 02</p></div>
+    </div>
+  </div>
+
+  <!-- 011 Cleopatra -->
+  <div class="proj fi">
+    <div class="proj__header">
+      <span class="proj__num">011</span>
+      <span class="proj__name">Cleopatra</span>
+    </div>
+    <div class="proj__grid">
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/011_cleopatra/cleopatra_LOGO.webp" alt="" loading="lazy"><p class="proj__cap">LOGO 動畫</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/011_cleopatra/cleopatra_mechanism.webp" alt="" loading="lazy"><p class="proj__cap">機制動畫</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/011_cleopatra/cleopatra_objects.webp" alt="" loading="lazy"><p class="proj__cap">物件動畫</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/011_cleopatra/cleopatra_MG-bg02_H.webp" alt="" loading="lazy"><p class="proj__cap">MG 背景 (橫)</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/011_cleopatra/cleopatra_FG-bg02_H.webp" alt="" loading="lazy"><p class="proj__cap">FG 背景 (橫)</p></div>
+    </div>
+  </div>
+
+  <!-- 012 Touchdown / Firecracker -->
+  <div class="proj fi">
+    <div class="proj__header">
+      <span class="proj__num">012</span>
+      <span class="proj__name">Touchdown &amp; Firecracker</span>
+    </div>
+    <div class="proj__grid">
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/012_touchdown-firecracker/EF_Fast_H.webp" alt="" loading="lazy"><p class="proj__cap">EF 特效 (橫)</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/012_touchdown-firecracker/MG_BG_flashC_H.webp" alt="" loading="lazy"><p class="proj__cap">MG 背景閃光 (橫)</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/012_touchdown-firecracker/MG_BG_flashC_V.webp" alt="" loading="lazy"><p class="proj__cap">MG 背景閃光 (直)</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/012_touchdown-firecracker/firecracker_bg_H.webp" alt="" loading="lazy"><p class="proj__cap">Firecracker 背景</p></div>
+      <div class="proj__item" onclick="lb(this)"><img src="assets/gif/borden/012_touchdown-firecracker/firecracker_mechanism.webp" alt="" loading="lazy"><p class="proj__cap">機制動畫</p></div>
     </div>
   </div>
 
 </main>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lb" onclick="lbClose(event)">
+  <span class="lightbox__close" onclick="lbClose()">✕</span>
+  <span class="lightbox__prev" onclick="lbNav(-1,event)">‹</span>
+  <img id="lb-img" src="" alt="">
+  <span class="lightbox__next" onclick="lbNav(1,event)">›</span>
+</div>
 
 <footer>
   <span class="flogo">JieTing</span>
@@ -73,12 +380,104 @@
 </footer>
 
 <script>
+  // Cursor
   const c=document.getElementById('cur'),r=document.getElementById('cur-r');
   let mx=0,my=0,rx=0,ry=0;
   document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
   (function tick(){c.style.left=mx+'px';c.style.top=my+'px';rx+=(mx-rx)*.13;ry+=(my-ry)*.13;r.style.left=rx+'px';r.style.top=ry+'px';requestAnimationFrame(tick);})();
-  const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.08});
+
+  // Fade in
+  const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.06});
   document.querySelectorAll('.fi').forEach(el=>obs.observe(el));
+
+  // ── Hover-to-play with first-frame canvas preview ──
+  const items = Array.from(document.querySelectorAll('.proj__item'));
+  const srcMap = new Map();
+
+  items.forEach(item => {
+    const img = item.querySelector('img');
+    if (!img) return;
+    const src = img.getAttribute('src');
+    srcMap.set(item, src);
+
+    // 隱藏動圖，移除 src
+    img.removeAttribute('src');
+    img.style.display = 'none';
+
+    // 建 canvas 縮圖
+    const canvas = document.createElement('canvas');
+    canvas.className = 'proj__thumb';
+    item.insertBefore(canvas, img);
+
+    // 疊播放圖示
+    const playDiv = document.createElement('div');
+    playDiv.className = 'proj__play';
+    playDiv.innerHTML = '<div class="play-icon">▶</div>';
+    item.insertBefore(playDiv, img);
+
+    // 載入 webp 取第一幀 — 不加 crossOrigin，避免本地 CORS 問題
+    const loader = new Image();
+    loader.onload = () => {
+      canvas.width  = loader.naturalWidth  || 480;
+      canvas.height = loader.naturalHeight || 270;
+      try {
+        canvas.getContext('2d').drawImage(loader, 0, 0);
+      } catch(e) {
+        // 萬一失敗，畫漸層佔位
+        const ctx = canvas.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        g.addColorStop(0, '#1a0d2e'); g.addColorStop(1, '#0e1a30');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      loader.src = ''; // 釋放記憶體
+    };
+    loader.onerror = () => {
+      canvas.width = 480; canvas.height = 270;
+      const ctx = canvas.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 480, 270);
+      g.addColorStop(0, '#1a0d2e'); g.addColorStop(1, '#0e1a30');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 480, 270);
+    };
+    loader.src = src;
+
+    // Hover 互動
+    item.addEventListener('mouseenter', () => {
+      canvas.style.display = 'none';
+      playDiv.style.display = 'none';
+      img.style.display = 'block';
+      if (!img.getAttribute('src')) img.src = src;
+    });
+    item.addEventListener('mouseleave', () => {
+      img.style.display = 'none';
+      canvas.style.display = 'block';
+      playDiv.style.display = 'flex';
+      img.removeAttribute('src'); // 重置，下次 hover 從頭播
+    });
+  });
+
+  // ── Lightbox ──
+  let lbCur = 0;
+  function lb(el) {
+    lbCur = items.indexOf(el);
+    document.getElementById('lb-img').src = srcMap.get(el) || '';
+    document.getElementById('lb').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function lbClose(e){
+    if(e&&e.target!==document.getElementById('lb')&&!e.target.classList.contains('lightbox__close'))return;
+    document.getElementById('lb').classList.remove('open');
+    document.body.style.overflow='';
+  }
+  function lbNav(dir,e){
+    e&&e.stopPropagation();
+    lbCur=(lbCur+dir+items.length)%items.length;
+    document.getElementById('lb-img').src=srcMap.get(items[lbCur])||'';
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')lbClose({target:document.getElementById('lb')});
+    if(e.key==='ArrowRight')lbNav(1);
+    if(e.key==='ArrowLeft')lbNav(-1);
+  });
 </script>
 <script src="stars.js"></script>
 </body>
